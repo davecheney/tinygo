@@ -305,6 +305,8 @@ func pathsToOverride(config *compileopts.Config) map[string]gorootOverride {
 		"crypto/x509/internal/macos/":     replace,
 		"device/":                         replace,
 		"examples/":                       replace,
+		"hash/":                           mergeSubdirs,
+		"hash/maphash/":                   replace,
 		"internal/":                       mergeSubdirs,
 		"internal/abi/":                   replace,
 		"internal/bytealg/":               replace,
