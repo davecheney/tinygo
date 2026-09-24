@@ -507,6 +507,24 @@ func TestBuild(t *testing.T) {
 			runTestWithConfig("gc-register-root.go", t, opts, nil, nil)
 		})
 
+		// Channel queue and buffer helpers run while locks are held or
+		// interrupts are disabled, so they must not allocate at -opt=0.
+		t.Run("opt=0-channel-noheap-cortex-m-qemu", func(t *testing.T) {
+			t.Parallel()
+			opts := optionsFromTarget("cortex-m-qemu", sema)
+			opts.Opt = "0"
+			config, err := builder.NewConfig(&opts)
+			if err != nil {
+				t.Fatal(err)
+			}
+			err = Build("testdata/channel.go", t.TempDir()+"/channel-noheap", config)
+			if err != nil {
+				w := &bytes.Buffer{}
+				diagnostics.CreateDiagnostics(err).WriteTo(w, "")
+				t.Fatal(w.String())
+			}
+		})
+
 		// At -opt=0 the compiler keeps roots in callee-saved registers
 		// across a call. The host only runs the block GC when asked for it.
 		if runtime.GOOS == "darwin" || runtime.GOOS == "linux" {
