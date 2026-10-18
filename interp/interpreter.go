@@ -499,7 +499,7 @@ func (r *runner) run(fn *function, params []value, parentMem *memoryView, frames
 				}
 				locals[inst.localIndex] = makeLiteralInt(result, inst.llvmInst.Type().IntTypeWidth())
 			case strings.HasPrefix(callFn.name, "llvm.smin."), strings.HasPrefix(callFn.name, "llvm.smax."):
-				lhs, rhs, err := intOperands(r, operands[1], operands[2])
+				lhs, rhs, err := intOperands(r, operands[1], operands[2], inst.llvmInst.Type())
 				if err != nil {
 					return nil, mem, r.errorAt(inst, err)
 				}
@@ -826,7 +826,7 @@ func (r *runner) run(fn *function, params []value, parentMem *memoryView, frames
 				}
 				continue
 			}
-			result, ok := r.interpretAtomicRMW(llvm.AtomicRMWBinOp(operands[2].(literalValue).value.(uint8)), old, val)
+			result, ok := r.interpretAtomicRMW(llvm.AtomicRMWBinOp(operands[2].(literalValue).value.(uint8)), old, val, inst.llvmInst.Operand(1).Type())
 			if !ok || !mem.store(result, ptr) {
 				err := r.runAtRuntime(fn, inst, locals, &mem, depth)
 				if err != nil {
@@ -854,7 +854,7 @@ func (r *runner) run(fn *function, params []value, parentMem *memoryView, frames
 				}
 				continue
 			}
-			equal, err := r.interpretICmp(old, operands[1], llvm.IntEQ)
+			equal, err := r.interpretICmp(old, operands[1], llvm.IntEQ, inst.llvmInst.Operand(1).Type())
 			if err != nil {
 				return nil, mem, r.errorAt(inst, err)
 			}
@@ -998,7 +998,7 @@ func (r *runner) run(fn *function, params []value, parentMem *memoryView, frames
 			predicate := llvm.IntPredicate(operands[2].(literalValue).value.(uint8))
 			lhs := operands[0]
 			rhs := operands[1]
-			result, err := r.interpretICmp(lhs, rhs, predicate)
+			result, err := r.interpretICmp(lhs, rhs, predicate, inst.llvmInst.Operand(0).Type())
 			if err != nil {
 				return nil, mem, r.errorAt(inst, err)
 			}
@@ -1128,6 +1128,7 @@ func (r *runner) run(fn *function, params []value, parentMem *memoryView, frames
 			if err != nil {
 				return nil, mem, r.errorAt(inst, err)
 			}
+			typ := inst.llvmInst.Type()
 			var result uint64
 			switch inst.opcode {
 			case llvm.Add:
@@ -1139,7 +1140,7 @@ func (r *runner) run(fn *function, params []value, parentMem *memoryView, frames
 			case llvm.UDiv:
 				result = lhsUint / rhsUint
 			case llvm.SDiv:
-				lhsInt, rhsInt, err := intOperands(r, lhs, rhs)
+				lhsInt, rhsInt, err := intOperands(r, lhs, rhs, typ)
 				if err != nil {
 					return nil, mem, r.errorAt(inst, err)
 				}
@@ -1147,7 +1148,7 @@ func (r *runner) run(fn *function, params []value, parentMem *memoryView, frames
 			case llvm.URem:
 				result = lhsUint % rhsUint
 			case llvm.SRem:
-				lhsInt, rhsInt, err := intOperands(r, lhs, rhs)
+				lhsInt, rhsInt, err := intOperands(r, lhs, rhs, typ)
 				if err != nil {
 					return nil, mem, r.errorAt(inst, err)
 				}
@@ -1157,7 +1158,7 @@ func (r *runner) run(fn *function, params []value, parentMem *memoryView, frames
 			case llvm.LShr:
 				result = lhsUint >> rhsUint
 			case llvm.AShr:
-				lhsInt, err := lhs.Int(r)
+				lhsInt, err := signedInt(r, lhs, typ)
 				if err != nil {
 					return nil, mem, r.errorAt(inst, err)
 				}
@@ -1171,7 +1172,11 @@ func (r *runner) run(fn *function, params []value, parentMem *memoryView, frames
 			default:
 				panic("unreachable")
 			}
-			locals[inst.localIndex] = makeLiteralInt(result, int(lhs.len(r)*8))
+			bits := int(lhs.len(r) * 8)
+			if isBool(typ) {
+				bits = 1
+			}
+			locals[inst.localIndex] = makeLiteralInt(result, bits)
 			if r.debug {
 				r.debugf(depth, "%s: %v %v -> %v", instructionNameMap[inst.opcode], lhs, rhs, result)
 			}
@@ -1185,7 +1190,7 @@ func (r *runner) run(fn *function, params []value, parentMem *memoryView, frames
 			// and then truncating it as necessary.
 			var value uint64
 			if inst.opcode == llvm.SExt {
-				n, err := operands[0].Int(r)
+				n, err := signedInt(r, operands[0], inst.llvmInst.Operand(0).Type())
 				if err != nil {
 					return nil, mem, r.errorAt(inst, err)
 				}
@@ -1212,7 +1217,7 @@ func (r *runner) run(fn *function, params []value, parentMem *memoryView, frames
 			var err error
 			signed := inst.opcode == llvm.SIToFP
 			if signed {
-				sn, err = operands[0].Int(r)
+				sn, err = signedInt(r, operands[0], inst.llvmInst.Operand(0).Type())
 			} else {
 				un, err = operands[0].Uint(r)
 			}
@@ -1268,7 +1273,7 @@ func isMutatingHashmapOperation(name string) bool {
 
 // Interpret an icmp instruction. Doesn't have side effects, only returns the
 // output of the comparison.
-func (r *runner) interpretICmp(lhs, rhs value, predicate llvm.IntPredicate) (bool, error) {
+func (r *runner) interpretICmp(lhs, rhs value, predicate llvm.IntPredicate, typ llvm.Type) (bool, error) {
 	switch predicate {
 	case llvm.IntEQ, llvm.IntNE:
 		var result bool
@@ -1311,7 +1316,7 @@ func (r *runner) interpretICmp(lhs, rhs value, predicate llvm.IntPredicate) (boo
 			return lhs <= rhs, nil
 		}
 	case llvm.IntSGT, llvm.IntSGE, llvm.IntSLT, llvm.IntSLE:
-		lhs, rhs, err := intOperands(r, lhs, rhs)
+		lhs, rhs, err := intOperands(r, lhs, rhs, typ)
 		if err != nil {
 			return false, err
 		}
@@ -1333,7 +1338,7 @@ func (r *runner) interpretICmp(lhs, rhs value, predicate llvm.IntPredicate) (boo
 
 // interpretAtomicRMW returns the value an atomicrmw stores. It returns false
 // if the operation must be done at runtime.
-func (r *runner) interpretAtomicRMW(op llvm.AtomicRMWBinOp, old, val value) (value, bool) {
+func (r *runner) interpretAtomicRMW(op llvm.AtomicRMWBinOp, old, val value, typ llvm.Type) (value, bool) {
 	if op == llvm.AtomicRMWBinOpXchg {
 		return val, true
 	}
@@ -1341,7 +1346,7 @@ func (r *runner) interpretAtomicRMW(op llvm.AtomicRMWBinOp, old, val value) (val
 	if err != nil {
 		return nil, false
 	}
-	oldInt, valInt, _ := intOperands(r, old, val)
+	oldInt, valInt, _ := intOperands(r, old, val, typ)
 	var result uint64
 	switch op {
 	case llvm.AtomicRMWBinOpAdd:
@@ -1382,16 +1387,30 @@ func uintOperands(r *runner, lhs, rhs value) (uint64, uint64, error) {
 	return lhsUint, rhsUint, err
 }
 
-func intOperands(r *runner, lhs, rhs value) (int64, int64, error) {
+func intOperands(r *runner, lhs, rhs value, typ llvm.Type) (int64, int64, error) {
 	if lhs.len(r) > 8 || rhs.len(r) > 8 {
 		return 0, 0, errUnsupportedInst
 	}
-	lhsInt, err := lhs.Int(r)
+	lhsInt, err := signedInt(r, lhs, typ)
 	if err != nil {
 		return 0, 0, err
 	}
-	rhsInt, err := rhs.Int(r)
+	rhsInt, err := signedInt(r, rhs, typ)
 	return lhsInt, rhsInt, err
+}
+
+// Read an integer as a signed value. An i1 true is -1, see the LangRef
+// section "Integer Type".
+func signedInt(r *runner, v value, typ llvm.Type) (int64, error) {
+	if isBool(typ) {
+		n, err := v.Uint(r)
+		return -int64(n & 1), err
+	}
+	return v.Int(r)
+}
+
+func isBool(typ llvm.Type) bool {
+	return typ.TypeKind() == llvm.IntegerTypeKind && typ.IntTypeWidth() == 1
 }
 
 func (r *runner) runAtRuntime(fn *function, inst instruction, locals []value, mem *memoryView, depth int) *Error {
