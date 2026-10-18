@@ -1441,12 +1441,6 @@ func (r *runner) runAtRuntime(fn *function, inst instruction, locals []value, me
 	case llvm.Call:
 		llvmFn := operands[len(operands)-1]
 		args := operands[:len(operands)-1]
-		for _, op := range operands {
-			err := mem.markExternalStore(op)
-			if err != nil {
-				return r.errorAt(inst, err)
-			}
-		}
 		if !llvmFn.IsAFunction().IsNil() && llvmFn.IsDeclaration() && !strings.HasPrefix(llvmFn.Name(), "llvm.") {
 			// External code can call back into any exported function.
 			for _, exported := range r.exportedFunctions() {
@@ -1458,29 +1452,12 @@ func (r *runner) runAtRuntime(fn *function, inst instruction, locals []value, me
 		}
 		result = r.builder.CreateCall(inst.llvmInst.CalledFunctionType(), llvmFn, args, inst.name)
 	case llvm.Load:
-		err := mem.markExternalLoad(operands[0])
-		if err != nil {
-			return r.errorAt(inst, err)
-		}
 		result = r.builder.CreateLoad(inst.llvmInst.Type(), operands[0], inst.name)
 		readMemoryAccess(inst.llvmInst).apply(result)
 	case llvm.Store:
-		// Runtime code can read objects through the stored value.
-		for _, op := range operands {
-			err := mem.markExternalStore(op)
-			if err != nil {
-				return r.errorAt(inst, err)
-			}
-		}
 		result = r.builder.CreateStore(operands[0], operands[1])
 		readMemoryAccess(inst.llvmInst).apply(result)
 	case llvm.AtomicRMW, llvm.AtomicCmpXchg:
-		for _, op := range operands {
-			err := mem.markExternalStore(op)
-			if err != nil {
-				return r.errorAt(inst, err)
-			}
-		}
 		if inst.opcode == llvm.AtomicRMW {
 			op := llvm.AtomicRMWBinOp(inst.operands[2].(literalValue).value.(uint8))
 			result = r.builder.CreateAtomicRMW(op, operands[0], operands[1], inst.llvmInst.Ordering(), inst.llvmInst.IsAtomicSingleThread())
@@ -1552,6 +1529,19 @@ func (r *runner) runAtRuntime(fn *function, inst instruction, locals []value, me
 	}
 	locals[inst.localIndex] = localValue{result}
 	mem.instructions = append(mem.instructions, result)
+	// Runtime code can use each pointer in the operands, for example through a
+	// stored value or the result. A load only reads through its pointer operand.
+	for _, op := range operands {
+		var err error
+		if inst.opcode == llvm.Load {
+			err = mem.markExternalLoad(op)
+		} else {
+			err = mem.markExternalStore(op)
+		}
+		if err != nil {
+			return r.errorAt(inst, err)
+		}
+	}
 	return nil
 }
 
