@@ -90,3 +90,11 @@ outer recovered: repanic value
 # recover from hardware signals
   recovered: divide by zero
   recovered: nil pointer dereference
+
+# open-coded defers
+open unlock: 5 true
+open named result: 42
+open early return: 1 2
+open panic before: true
+open panic in defer: 60
+open log: 3 2 1 20 10 30 41 40 41 71
