@@ -1317,24 +1317,26 @@ func (v *rawValue) set(llvmValue llvm.Value, r *runner) bool {
 			index := llvmValue.Operand(1)
 			numOperands := llvmValue.OperandsCount()
 			elementType := llvmValue.GEPSourceElementType()
-			totalOffset := r.targetData.TypeAllocSize(elementType) * index.ZExtValue()
+			// GEP indices are signed.
+			// https://llvm.org/docs/LangRef.html#getelementptr-instruction
+			totalOffset := int64(r.targetData.TypeAllocSize(elementType)) * index.SExtValue()
 			for i := 2; i < numOperands; i++ {
 				indexValue := llvmValue.Operand(i)
 				if checks && indexValue.IsAConstantInt().IsNil() {
 					panic("expected const gep index to be a constant integer")
 				}
-				index := indexValue.ZExtValue()
+				index := indexValue.SExtValue()
 				switch elementType.TypeKind() {
 				case llvm.StructTypeKind:
 					// Indexing into a struct field.
 					offsetInBytes := r.targetData.ElementOffset(elementType, int(index))
-					totalOffset += offsetInBytes
+					totalOffset += int64(offsetInBytes)
 					elementType = elementType.StructTypeAtIndex(int(index))
 				default:
 					// Indexing into an array.
 					elementType = elementType.ElementType()
 					elementSize := r.targetData.TypeAllocSize(elementType)
-					totalOffset += index * elementSize
+					totalOffset += index * int64(elementSize)
 				}
 			}
 			ptrSize := r.pointerSize
@@ -1350,15 +1352,19 @@ func (v *rawValue) set(llvmValue llvm.Value, r *runner) bool {
 				if err != nil {
 					return false
 				}
-				addr := makeLiteralInt(n+totalOffset, int(ptrSize)*8)
+				addr := makeLiteralInt(n+uint64(totalOffset), int(ptrSize)*8)
 				v.slice(0, ptrSize).copyFrom(addr.asRawValue(r))
 				break
 			}
 			if err != nil {
 				panic(err)
 			}
-			ptrValue.pointer += totalOffset
-			v.setPointer(ptrValue, r.pointerSize)
+			result := pointerValue{ptrValue.pointer + uint64(totalOffset)}
+			if result.index() != ptrValue.index() {
+				// The offset leaves the object, so leave it for runtime.
+				return false
+			}
+			v.setPointer(result, r.pointerSize)
 		case llvm.Add, llvm.Sub, llvm.Mul, llvm.Shl, llvm.LShr, llvm.AShr, llvm.And, llvm.Or, llvm.Xor:
 			// The IR builder folds these into constant expressions when both
 			// operands are constant. LLVM 17 can emit all of them, LLVM 19 only
