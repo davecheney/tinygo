@@ -542,8 +542,8 @@ func (r *runner) run(fn *function, params []value, parentMem *memoryView, frames
 					return nil, mem, r.errorAt(inst, err)
 				}
 				buf := newRawValue(uint32(nBytes))
-				for i := range buf.buf {
-					buf.buf[i] = fill
+				for i := range uint32(nBytes) {
+					buf.setSlot(i, fill)
 				}
 				mem.store(buf, dst)
 			case strings.HasPrefix(callFn.name, "llvm.memcpy.p0") || strings.HasPrefix(callFn.name, "llvm.memmove.p0"):
@@ -601,7 +601,7 @@ func (r *runner) run(fn *function, params []value, parentMem *memoryView, frames
 						}
 						continue
 					}
-					if !mem.pointersFit(dst, srcObj.buffer.asRawValue(r).buf[src.offset():][:nBytes]) {
+					if !mem.pointersFit(dst, srcObj.buffer.asRawValue(r).slice(src.offset(), src.offset()+uint32(nBytes))) {
 						// The global type of dst cannot hold a copied pointer.
 						err := r.runAtRuntime(fn, inst, locals, &mem, depth)
 						if err != nil {
@@ -611,7 +611,8 @@ func (r *runner) run(fn *function, params []value, parentMem *memoryView, frames
 					}
 					dstBuf := dstObj.buffer.asRawValue(r)
 					srcBuf := srcObj.buffer.asRawValue(r)
-					copy(dstBuf.buf[dst.offset():][:nBytes], srcBuf.buf[src.offset():][:nBytes])
+					n := uint32(nBytes)
+					dstBuf.slice(dst.offset(), dst.offset()+n).copyFrom(srcBuf.slice(src.offset(), src.offset()+n))
 					dstObj.buffer = dstBuf
 					mem.put(dst.index(), dstObj)
 				}
@@ -866,9 +867,9 @@ func (r *runner) run(fn *function, params []value, parentMem *memoryView, frames
 			}
 			// The result is {old, success}.
 			result := newRawValue(uint32(operands[3].(literalValue).value.(uint64)))
-			copy(result.buf, old.asRawValue(r).buf)
+			result.copyFrom(old.asRawValue(r))
 			if equal {
-				result.buf[operands[4].(literalValue).value.(uint64)] = 1
+				result.setSlot(uint32(operands[4].(literalValue).value.(uint64)), 1)
 			}
 			if r.debug {
 				r.debugf(depth, "cmpxchg: %v -> %v", operands, result)
@@ -978,9 +979,7 @@ func (r *runner) run(fn *function, params []value, parentMem *memoryView, frames
 			agg := operands[0].asRawValue(r)
 			offset := operands[1].(literalValue).value.(uint64)
 			size := operands[2].(literalValue).value.(uint64)
-			elt := rawValue{
-				buf: agg.buf[offset : offset+size],
-			}
+			elt := agg.slice(uint32(offset), uint32(offset+size))
 			if r.debug {
 				r.debugf(depth, "extractvalue: %v -> %v", operands, elt)
 			}
@@ -988,10 +987,9 @@ func (r *runner) run(fn *function, params []value, parentMem *memoryView, frames
 		case llvm.InsertValue:
 			agg := operands[0].asRawValue(r)
 			elt := operands[1].asRawValue(r)
-			offset := int(operands[2].(literalValue).value.(uint64))
-			newagg := newRawValue(uint32(len(agg.buf)))
-			copy(newagg.buf, agg.buf)
-			copy(newagg.buf[offset:], elt.buf)
+			offset := uint32(operands[2].(literalValue).value.(uint64))
+			newagg := agg.cloneRaw()
+			newagg.slice(offset, newagg.len(r)).copyFrom(elt)
 			if r.debug {
 				r.debugf(depth, "insertvalue: %v -> %v", operands, newagg)
 			}
