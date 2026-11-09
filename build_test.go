@@ -165,6 +165,7 @@ func TestBuild(t *testing.T) {
 		{name: "oldgo/", wasmTargets: oneWasmTarget, one64BitLinux: true},
 		{name: "print.go", wasmTargets: oneWasmTarget, one64BitLinux: true},
 		{name: "promoted.go", wasmTargets: oneWasmTarget, one64BitLinux: true},
+		{name: "rangefuncdefer.go", wasmTargets: oneWasmTarget},
 		{name: "reflect.go", wasmTargets: oneWasmTarget},
 		{name: "signal.go"},
 		{name: "signalnotify.go", schedulers: allSchedulers},
