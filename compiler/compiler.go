@@ -1892,6 +1892,7 @@ func (b *builder) createFunction() {
 		b.currentBlock = block
 		b.currentBlockInfo = &b.blockInfo[block.Index]
 		b.SetInsertPointAtEnd(b.currentBlockInfo.entry)
+		rangeK, rangeN, isRangeBody := rangeBound(block)
 		if loop := clearLoops[block]; loop != nil {
 			b.createClearLoop(loop, block)
 			continue
@@ -1903,6 +1904,10 @@ func (b *builder) createFunction() {
 			instrs = append(instrs[:n:n], instrs[len(instrs)-1])
 		}
 		for _, instr := range instrs {
+			if _, ok := instr.(*ssa.Phi); !ok && isRangeBody {
+				b.createRangeAssume(rangeK, rangeN)
+				isRangeBody = false
+			}
 			if ignoredAsmInstructions[instr] {
 				continue
 			}
