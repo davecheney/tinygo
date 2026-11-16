@@ -212,6 +212,7 @@ func TestCompiler(t *testing.T) {
 		{"go1.21.go", "", ""},
 		{"lenrange.go", "", ""},
 		{"lenrange.go", "arduino", ""},
+		{"arraylen.go", "arduino", ""},
 		{"lenrange-wasmexport.go", "", ""},
 		{"volatile.go", "", ""},
 	}
