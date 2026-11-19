@@ -21,7 +21,7 @@ golangci-lint: ## Run golangci-lint with the cgo flags of the LLVM build
 deadcode: ## Report unreachable functions in the compiler
 	# deadcode does not see calls from C, so skip the cgo callbacks and what they call.
 	{ CGO_CPPFLAGS="$(CGO_CPPFLAGS)" CGO_CXXFLAGS="$(CGO_CXXFLAGS)" CGO_LDFLAGS="$(CGO_LDFLAGS)" $(GO) tool golang.org/x/tools/cmd/deadcode -test -tags "byollvm llvm22 osusergo" $(GOTESTPKGS) || echo "deadcode failed"; } \
-		| grep -v -e 'unreachable func: tinygo_clang_' -e 'unreachable func: refMap.Get' -e 'unreachable func: clang_Cursor_isBitField' -e 'unreachable func: clang_Type_getOffsetOf' \
+		| grep -v -e 'unreachable func: tinygo_clang_' -e 'unreachable func: refMap.Get' -e 'unreachable func: recordLayout.add' -e 'unreachable func: clang_Cursor_isBitField' -e 'unreachable func: clang_Type_getOffsetOf' \
 		| awk '{print}; END {exit NR>0}'
 
 # tinygo fix loads the host build of one package in TINYGOROOT/src per run.
