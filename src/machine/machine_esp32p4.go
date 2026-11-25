@@ -20,6 +20,10 @@ const maxPin = 55
 
 const cpuInterruptFromPin = 6
 
+// clicExtIntrNumOffset is CLIC_EXT_INTR_NUM_OFFSET in ESP-IDF. The interrupt
+// matrix takes the CLIC source number, which is the CPU interrupt line plus 16.
+const clicExtIntrNumOffset = 16
+
 // CPUFrequency returns the current CPU frequency of the chip.
 func CPUFrequency() uint32 {
 	return 360e6 // 360MHz (default HP CPU clock)
