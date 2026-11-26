@@ -202,3 +202,8 @@ func sleepTicks(d timeUnit) {
 func interruptMap(irq int) *volatile.Register32 {
 	return &esp.INTERRUPT_CORE0.CORE_0_INTR_MAP[irq]
 }
+
+// The esp32c5 has one core, so interrupt.Enable never calls this. It exists for
+// the go:linkname in interrupt_esp_clic.go, which esp32p4 shares.
+func enableInterruptOnCore0(num uintptr) {
+}

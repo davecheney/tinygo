@@ -6,6 +6,7 @@ import (
 	"device/esp"
 	"machine"
 	"runtime/volatile"
+	"sync/atomic"
 )
 
 const numCPU = 2
@@ -75,4 +76,19 @@ func sleepTicks(d timeUnit) {
 // interruptMap returns the interrupt matrix register of an interrupt source.
 func interruptMap(irq int) *volatile.Register32 {
 	return &esp.INTERRUPT_CORE0.CORE_0_INTR_MAP[irq]
+}
+
+// CPU interrupt line that core 1 asked core 0 to enable, or 0.
+var core0EnableRequest atomic.Uintptr
+
+// Enable a CPU interrupt line on core 0. Called by interrupt.Enable on core 1,
+// which must have interrupts enabled so the GC can still pause it.
+func enableInterruptOnCore0(num uintptr) {
+	for !core0EnableRequest.CompareAndSwap(0, num) {
+		spinLoopWait()
+	}
+	signalCore(0, 1)
+	for core0EnableRequest.Load() != 0 {
+		spinLoopWait()
+	}
 }

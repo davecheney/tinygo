@@ -7,7 +7,6 @@ import (
 	"device/riscv"
 	"internal/task"
 	"runtime/interrupt"
-	"sync/atomic"
 )
 
 // CPU interrupt line for the FROM_CPU software interrupts, on both cores.
@@ -33,21 +32,6 @@ func crossCoreHandler(interrupt.Interrupt) {
 	}
 	if gcPauseRequest[core].Swap(0) != 0 {
 		gcInterruptHandler(core)
-	}
-}
-
-// CPU interrupt line that core 1 asked core 0 to enable, or 0.
-var core0EnableRequest atomic.Uintptr
-
-// Enable a CPU interrupt line on core 0. Called by interrupt.Enable on core 1,
-// which must have interrupts enabled so the GC can still pause it.
-func enableInterruptOnCore0(num uintptr) {
-	for !core0EnableRequest.CompareAndSwap(0, num) {
-		spinLoopWait()
-	}
-	signalCore(0, 1)
-	for core0EnableRequest.Load() != 0 {
-		spinLoopWait()
 	}
 }
 
