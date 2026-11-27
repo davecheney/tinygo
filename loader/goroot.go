@@ -300,7 +300,6 @@ func pathsToOverride(config *compileopts.Config) map[string]gorootOverride {
 		"device/":                         replace,
 		"examples/":                       replace,
 		"internal/":                       mergeSubdirs,
-		"internal/abi/":                   replace,
 		"internal/bytealg/":               replace,
 		"internal/cm/":                    replace,
 		"internal/futex/":                 replace,
