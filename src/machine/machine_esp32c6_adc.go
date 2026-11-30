@@ -4,21 +4,8 @@ package machine
 
 import (
 	"device/esp"
-	"errors"
 	"runtime/volatile"
 	"unsafe"
-)
-
-// newRegI2C returns the regI2C configured for ESP32-C6: hostID=0, drefInit=1.
-// I2C_SAR_ADC_HOSTID = 0 per soc/esp32c6/include/soc/regi2c_saradc.h.
-func newRegI2C() regI2C { return regI2C{hostID: 0, drefInit: 1} }
-
-const (
-	// ADC attenuation values for ESP32-C6 APB_SARADC.
-	// 0 dB  : ~0 .. 1.1 V
-	// 11 dB : ~0 .. 3.3 V (matches typical VDD)
-	atten0dB  = 0
-	atten11dB = 3
 )
 
 // InitADC initialises the APB_SARADC and Modem/ADC peripheral on ESP32-C6.
@@ -60,48 +47,24 @@ func InitADC() {
 	adcSelfCalibrate()
 }
 
-// ESP32-C6 ADC pin mapping: ADC1 = GPIO0–GPIO6 (ch 0–6). There is no ADC2.
-// (The machine_esp32c6.go file defines ADC0..ADC6 as GPIO0..GPIO6.)
-func (a ADC) Configure(config ADCConfig) error {
-	if a.Pin > 6 {
-		return errors.New("invalid ADC pin for ESP32-C6")
+const (
+	adcUnits    = 1
+	adcCalMagic = uint32(0xADC1C601)
+)
+
+// adcChannel maps GPIO0 to GPIO6 to ADC1 channels 0 to 6. The ESP32-C6 has no ADC2.
+func adcChannel(p Pin) (unit, ch uint32, ok bool) {
+	switch {
+	case p <= 6:
+		return 0, uint32(p), true
+	default:
+		return 0, 0, false
 	}
-	a.Pin.Configure(PinConfig{Mode: PinAnalog})
-	return nil
 }
 
-// Get performs a single ADC1 conversion and returns a 16-bit value.
-// The raw 12-bit result (0..4095) is left-shifted by 4 to fill 16 bits.
-func (a ADC) Get() uint16 {
-	if a.Pin > 6 {
-		return 0
-	}
-
-	// Clear stale DONE
-	esp.APB_SARADC.SetINT_CLR_ADC1_DONE(1)
-
-	// Disable oneshot conversion trigger for ADC unit
-	esp.APB_SARADC.SetONETIME_SAMPLE_SARADC1_ONETIME_SAMPLE(0)
-
-	esp.APB_SARADC.SetONETIME_SAMPLE_ONETIME_CHANNEL(uint32(a.Pin))
-	esp.APB_SARADC.SetONETIME_SAMPLE_ONETIME_ATTEN(atten11dB)
-
-	// Select ADC1 one-time mode
-	esp.APB_SARADC.SetONETIME_SAMPLE_SARADC1_ONETIME_SAMPLE(1)
-
-	// Trigger one-time conversion
-	esp.APB_SARADC.SetONETIME_SAMPLE_ONETIME_START(0)
-	// No delay needed here because adc_ctrl_clk is fast (>= APB_CLK_FREQ/8).
-	// ESP-IDF evaluates this condition and calls esp_rom_delay_us(0).
-	esp.APB_SARADC.SetONETIME_SAMPLE_ONETIME_START(1)
-
-	for esp.APB_SARADC.GetINT_RAW_ADC1_DONE() == 0 {
-	}
-	raw := esp.APB_SARADC.GetSAR1DATA_STATUS_SARADC1_DATA()
-	esp.APB_SARADC.SetONETIME_SAMPLE_ONETIME_START(0)
-	esp.APB_SARADC.SetONETIME_SAMPLE_SARADC1_ONETIME_SAMPLE(0)
-
-	return uint16(raw&0xfff) << 4
+// adcCalRegs returns the LP_AON scratch registers that retain the ADC calibration code across resets.
+func adcCalRegs() (magic, code *volatile.Register32) {
+	return &esp.LP_AON.STORE0, &esp.LP_AON.STORE1
 }
 
 // LP_I2C_ANA_MST I2C0_CTRL bit-field shifts.
@@ -171,93 +134,6 @@ func (r regI2C) writeMask(regAddr, msb, lsb, data uint8) {
 	volatile.StoreUint32(&ctrl.Reg, writeCmd)
 	for volatile.LoadUint32(&ctrl.Reg)&c6BusyBit != 0 {
 	}
-}
-
-// ── Self-calibration ──────────────────────────────────────────────────────────
-
-const (
-	adcCalRtcMagicC6 = uint32(0xADC1C601) // magic distinguishes C6 from C3
-	adcCalInitMinC6  = uint32(1000)
-	adcCalInitMaxC6  = uint32(4096)
-)
-
-// adcSelfCalibrate runs a self-calibration for ADC1 (the only ADC unit on C6).
-// The calibration code is cached in LP_AON scratch registers to survive sleep.
-// eFuse calibration is not used: the fields are often unprogrammed.
-func adcSelfCalibrate() {
-	reg := newRegI2C()
-	reg.sarEnable()
-
-	var adc1Code uint32
-	if saved, ok := c6RestoreFromLP(); ok {
-		adc1Code = saved
-	} else {
-		c6CalSetupADC1()
-		reg.calibrationInit(0)
-		reg.calibrationPrepare(0)
-		adc1Code = reg.calibrateBinarySearch(0, readADC1)
-		if adc1Code < adcCalInitMinC6 {
-			adc1Code = adcCalInitMinC6
-		}
-		if adc1Code > adcCalInitMaxC6 {
-			adc1Code = adcCalInitMaxC6
-		}
-		c6SaveToLP(adc1Code)
-		reg.calibrationFinish(0)
-	}
-
-	c6ApplyADC1Code(reg, adc1Code)
-}
-
-// c6CalSetupADC1 configures APB_SARADC for oneshot ADC1 ch0 with fixed attenuation.
-func c6CalSetupADC1() {
-	esp.APB_SARADC.SetONETIME_SAMPLE_ONETIME_ATTEN(atten11dB)
-	esp.APB_SARADC.SetONETIME_SAMPLE_ONETIME_CHANNEL(0)
-	esp.APB_SARADC.SetONETIME_SAMPLE_SARADC1_ONETIME_SAMPLE(1)
-}
-
-// readADC1 performs a single ADC1 conversion and returns the raw 12-bit result.
-func readADC1() uint32 {
-	esp.APB_SARADC.SetINT_CLR_ADC1_DONE(1)
-	esp.APB_SARADC.SetONETIME_SAMPLE_ONETIME_START(0)
-	esp.APB_SARADC.SetONETIME_SAMPLE_ONETIME_START(1)
-	for esp.APB_SARADC.GetINT_RAW_ADC1_DONE() == 0 {
-	}
-	raw := esp.APB_SARADC.GetSAR1DATA_STATUS_SARADC1_DATA() & 0xfff
-	esp.APB_SARADC.SetONETIME_SAMPLE_ONETIME_START(0)
-	return uint32(raw)
-}
-
-// c6RestoreFromLP reads the saved calibration code from LP_AON scratch registers.
-// On C6, LP_AON replaces the C3's RTC_CNTL for scratch storage.
-func c6RestoreFromLP() (uint32, bool) {
-	if esp.LP_AON.GetSTORE0() != adcCalRtcMagicC6 {
-		return 0, false
-	}
-	code := esp.LP_AON.GetSTORE1()
-	if code < adcCalInitMinC6 || code > adcCalInitMaxC6 {
-		return 0, false
-	}
-	return code, true
-}
-
-// c6SaveToLP stores the calibration code in LP_AON scratch registers.
-func c6SaveToLP(code uint32) {
-	if code < adcCalInitMinC6 || code > adcCalInitMaxC6 {
-		return
-	}
-	esp.LP_AON.SetSTORE0(adcCalRtcMagicC6)
-	esp.LP_AON.SetSTORE1(code)
-}
-
-// c6ApplyADC1Code sets ADC1 init code and finishes calibration.
-// ESP32-C6 has no ADC2 so only ADC1 (adcN=0) needs to be configured.
-func c6ApplyADC1Code(reg regI2C, code uint32) {
-	c6CalSetupADC1()
-	reg.calibrationInit(0)
-	reg.calibrationPrepare(0)
-	reg.setCalibrationParam(0, code)
-	reg.calibrationFinish(0)
 }
 
 // Enables the modem FE clock for the ADC.

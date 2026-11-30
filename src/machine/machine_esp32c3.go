@@ -466,6 +466,48 @@ func initADCClock() {
 	esp.APB_SARADC.SetCLKM_CONF_CLK_EN(1)
 }
 
+func InitADC() {
+	esp.SYSTEM.SetPERIP_RST_EN0_APB_SARADC_RST(1)
+	esp.SYSTEM.SetPERIP_CLK_EN0_APB_SARADC_CLK_EN(1)
+	esp.SYSTEM.SetPERIP_RST_EN0_APB_SARADC_RST(0)
+
+	esp.RTC_CNTL.SetANA_CONF_SAR_I2C_PU(1)
+	esp.RTC_CNTL.SetSENSOR_CTRL_FORCE_XPD_SAR(1)
+	esp.APB_SARADC.SetCTRL_XPD_SAR_FORCE(1)
+	esp.APB_SARADC.SetFSM_WAIT_XPD_WAIT(8)
+	esp.APB_SARADC.SetFSM_WAIT_RSTB_WAIT(8)
+	esp.APB_SARADC.SetFSM_WAIT_STANDBY_WAIT(100)
+	esp.APB_SARADC.SetCLKM_CONF_CLK_SEL(2)
+	esp.APB_SARADC.SetCLKM_CONF_CLKM_DIV_NUM(1)
+	esp.APB_SARADC.SetCLKM_CONF_CLKM_DIV_B(0)
+	esp.APB_SARADC.SetCLKM_CONF_CLKM_DIV_A(0)
+	esp.APB_SARADC.SetCLKM_CONF_CLK_EN(1)
+
+	adcSelfCalibrate()
+}
+
+const (
+	adcUnits    = 2
+	adcCalMagic = uint32(0xADC1C401)
+)
+
+// adcChannel maps GPIO0 to GPIO4 to ADC1 channels 0 to 4, and GPIO5 to ADC2 channel 0.
+func adcChannel(p Pin) (unit, ch uint32, ok bool) {
+	switch {
+	case p <= 4:
+		return 0, uint32(p), true
+	case p == 5:
+		return 1, 0, true
+	default:
+		return 0, 0, false
+	}
+}
+
+// adcCalRegs returns the RTC_CNTL scratch registers that retain the ADC calibration code across resets.
+func adcCalRegs() (magic, code *volatile.Register32) {
+	return &esp.RTC_CNTL.STORE0, &esp.RTC_CNTL.STORE1
+}
+
 const spiClockFreq = 80_000_000 // APB_CLK, MST_CLK_SEL 1. See ESP-IDF hal/esp32c3/include/hal/spi_ll.h spi_ll_master_cal_clock.
 
 const (
