@@ -384,6 +384,25 @@ func hashmapClone(intf _interface) _interface {
 	return composeInterface(typ, unsafe.Pointer(&n))
 }
 
+//go:linkname hashmapGrowBy maps.grow
+func hashmapGrowBy(intf _interface, n int) {
+	if n == 0 {
+		return
+	}
+	_, val := decomposeInterface(intf)
+	m := (*hashmap)(val)
+	if m == nil {
+		nilMapPanic()
+	}
+	bucketBits := m.bucketBits
+	for hashmapHasSpaceToGrow(bucketBits) && hashmapOverLoadFactor(m.count+uintptr(n), bucketBits) {
+		bucketBits++
+	}
+	if bucketBits > m.bucketBits {
+		*m = hashmapCopy(m, bucketBits)
+	}
+}
+
 func hashmapCopy(m *hashmap, sizeBits uint8) hashmap {
 	// clone map as empty
 	n := *m
