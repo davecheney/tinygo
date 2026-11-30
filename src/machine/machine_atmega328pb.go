@@ -67,8 +67,6 @@ var SPI0 = &SPI{
 
 	spcrR0:   avr.SPCR0_SPR0,
 	spcrR1:   avr.SPCR0_SPR1,
-	spcrCPHA: avr.SPCR0_CPHA,
-	spcrCPOL: avr.SPCR0_CPOL,
 	spcrDORD: avr.SPCR0_DORD,
 	spcrSPE:  avr.SPCR0_SPE,
 	spcrMSTR: avr.SPCR0_MSTR,
@@ -89,8 +87,6 @@ var SPI1 = &SPI{
 
 	spcrR0:   avr.SPCR1_SPR10,
 	spcrR1:   avr.SPCR1_SPR11,
-	spcrCPHA: avr.SPCR1_CPHA1,
-	spcrCPOL: avr.SPCR1_CPOL1,
 	spcrDORD: avr.SPCR1_DORD1,
 	spcrSPE:  avr.SPCR1_SPE1,
 	spcrMSTR: avr.SPCR1_MSTR1,

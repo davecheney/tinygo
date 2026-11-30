@@ -270,8 +270,6 @@ type SPI struct {
 
 	spcrR0   byte
 	spcrR1   byte
-	spcrCPHA byte
-	spcrCPOL byte
 	spcrDORD byte
 	spcrSPE  byte
 	spcrMSTR byte
@@ -339,15 +337,8 @@ func (s *SPI) Configure(config SPIConfig) error {
 		s.spsr.SetBits(s.spsrI2X)
 	}
 
-	switch config.Mode {
-	case Mode1:
-		s.spcr.SetBits(s.spcrCPHA)
-	case Mode2:
-		s.spcr.SetBits(s.spcrCPOL)
-	case Mode3:
-		s.spcr.SetBits(s.spcrCPHA | s.spcrCPOL)
-	default: // default is mode 0
-	}
+	// The mode is CPOL<<1 | CPHA. SPCR has CPOL in bit 3 and CPHA in bit 2.
+	s.spcr.SetBits((config.Mode & 3) << 2)
 
 	if config.LSBFirst {
 		s.spcr.SetBits(s.spcrDORD)
