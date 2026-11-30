@@ -43,7 +43,7 @@ func compileRuntimeForTesting(t *testing.T) llvm.Module {
 	}
 	defer machine.Dispose()
 
-	lprogram, err := loader.Load(config, "./testdata/allocs2.go", types.Config{
+	lprogram, err := loader.Load(config, []string{"./testdata/allocs2.go"}, types.Config{
 		Sizes: compiler.Sizes(machine),
 	})
 	if err != nil {

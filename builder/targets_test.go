@@ -55,7 +55,7 @@ func TestTargetsTypeCheck(t *testing.T) {
 			if err := MakeLibcHeaders(config); err != nil {
 				t.Fatal(err)
 			}
-			program, err := loader.Load(config, "examples/empty", types.Config{Sizes: compiler.Sizes(machine)})
+			program, err := loader.Load(config, []string{"examples/empty"}, types.Config{Sizes: compiler.Sizes(machine)})
 			if err != nil {
 				t.Fatal(err)
 			}

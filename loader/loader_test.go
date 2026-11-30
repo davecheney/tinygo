@@ -121,7 +121,7 @@ func TestPackageTestContext(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			config.TestConfig.StandardPackage = test.standard
-			program, err := Load(config, test.pkg, types.Config{})
+			program, err := Load(config, []string{test.pkg}, types.Config{})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -186,7 +186,7 @@ func TestPackageWorkingDirectory(t *testing.T) {
 			if got := strings.TrimSpace(string(output)); got != dir {
 				t.Fatalf("package directory = %q, want %q", got, dir)
 			}
-			program, err := Load(config, ".", types.Config{})
+			program, err := Load(config, []string{"."}, types.Config{})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -197,7 +197,7 @@ func TestPackageWorkingDirectory(t *testing.T) {
 				t.Fatal("Load did not initialize the default semaphore")
 			}
 			config.Options.Semaphore = make(chan struct{}, 2)
-			withSemaphore, err := Load(config, ".", types.Config{})
+			withSemaphore, err := Load(config, []string{"."}, types.Config{})
 			if err != nil {
 				t.Fatal(err)
 			}

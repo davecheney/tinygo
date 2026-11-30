@@ -75,7 +75,7 @@ func testErrorMessages(t *testing.T, filename string, options *compileopts.Optio
 	if err != nil {
 		t.Fatal("expected to get a compiler error")
 	}
-	err = Build(filename, tmpdir+"/out", config)
+	err = Build([]string{filename}, tmpdir+"/out", config)
 	if err == nil {
 		t.Fatal("expected to get a compiler error")
 	}

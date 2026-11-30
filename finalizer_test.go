@@ -53,7 +53,7 @@ func TestBoehmFinalizerInteriorInvalid(t *testing.T) {
 	for _, name := range []string{"interior-pointer", "interior-large"} {
 		t.Run(name, func(t *testing.T) {
 			output := &bytes.Buffer{}
-			_, err := buildAndRun("testdata/finalizer.go", config, output, []string{name}, nil, time.Minute, func(cmd *exec.Cmd, result *builder.BuildResult) error {
+			_, err := buildAndRun([]string{"testdata/finalizer.go"}, config, output, []string{name}, nil, time.Minute, func(cmd *exec.Cmd, result *builder.BuildResult) error {
 				cmd.Stdout = nil
 				cmd.Stderr = nil
 				data, err := cmd.CombinedOutput()
@@ -111,7 +111,7 @@ func TestFinalizerPanic(t *testing.T) {
 			}
 
 			output := &bytes.Buffer{}
-			_, err = buildAndRun("testdata/"+name, config, output, nil, nil, time.Minute, func(cmd *exec.Cmd, result *builder.BuildResult) error {
+			_, err = buildAndRun([]string{"testdata/" + name}, config, output, nil, nil, time.Minute, func(cmd *exec.Cmd, result *builder.BuildResult) error {
 				cmd.Stdout = nil
 				cmd.Stderr = nil
 				data, err := cmd.CombinedOutput()
@@ -143,7 +143,7 @@ func TestFinalizerPanicRecovery(t *testing.T) {
 	}
 
 	output := &bytes.Buffer{}
-	_, err = buildAndRun("testdata/finalizerpanic-recover.go", config, output, nil, nil, time.Minute, func(cmd *exec.Cmd, result *builder.BuildResult) error {
+	_, err = buildAndRun([]string{"testdata/finalizerpanic-recover.go"}, config, output, nil, nil, time.Minute, func(cmd *exec.Cmd, result *builder.BuildResult) error {
 		cmd.Stdout = nil
 		cmd.Stderr = nil
 		data, err := cmd.CombinedOutput()

@@ -130,10 +130,11 @@ type EmbedFile struct {
 }
 
 // Load loads the given package with all dependencies (including the runtime
-// package). Call .Parse() afterwards to parse all Go files (including CGo
+// package). The inputs are a single package or a list of .go files that form
+// one package. Call .Parse() afterwards to parse all Go files (including CGo
 // processing, if necessary).
-func Load(config *compileopts.Config, inputPkg string, typeChecker types.Config) (*Program, error) {
-	return load(config, []string{inputPkg}, typeChecker, false, nil)
+func Load(config *compileopts.Config, inputs []string, typeChecker types.Config) (*Program, error) {
+	return load(config, inputs, typeChecker, false, nil)
 }
 
 func load(config *compileopts.Config, inputs []string, typeChecker types.Config, analysis bool, overlay map[string][]byte) (*Program, error) {

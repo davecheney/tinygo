@@ -58,7 +58,7 @@ func main() {
 				t.Fatal(err)
 			}
 			var output bytes.Buffer
-			_, err = buildAndRun(path, config, &output, nil, nil, 2*time.Minute, func(cmd *exec.Cmd, result *builder.BuildResult) error {
+			_, err = buildAndRun([]string{path}, config, &output, nil, nil, 2*time.Minute, func(cmd *exec.Cmd, result *builder.BuildResult) error {
 				return cmd.Run()
 			})
 			if err != nil {
@@ -103,7 +103,7 @@ func main() {
 	}
 	symbols := make(map[string]bool)
 	var output bytes.Buffer
-	_, err = buildAndRun(path, config, &output, nil, nil, 2*time.Minute, func(cmd *exec.Cmd, result *builder.BuildResult) error {
+	_, err = buildAndRun([]string{path}, config, &output, nil, nil, 2*time.Minute, func(cmd *exec.Cmd, result *builder.BuildResult) error {
 		if err := cmd.Run(); err != nil {
 			return err
 		}
@@ -227,7 +227,7 @@ func main() {
 				t.Fatal(err)
 			}
 			var output bytes.Buffer
-			_, err = buildAndRun(path, config, &output, nil, nil, 2*time.Minute, func(cmd *exec.Cmd, result *builder.BuildResult) error {
+			_, err = buildAndRun([]string{path}, config, &output, nil, nil, 2*time.Minute, func(cmd *exec.Cmd, result *builder.BuildResult) error {
 				return cmd.Run()
 			})
 			if err != nil {
@@ -252,7 +252,7 @@ func TestEscapeAnalysisAtOptZero(t *testing.T) {
 			}
 
 			out := filepath.Join(t.TempDir(), "out")
-			if err := Build("testdata/escape-noheap.go", out, config); err != nil {
+			if err := Build([]string{"testdata/escape-noheap.go"}, out, config); err != nil {
 				t.Fatalf("build at -opt=%s failed: %v", opt, err)
 			}
 		})
@@ -485,7 +485,7 @@ func TestBuild(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			err = Build("testdata/panic-value.go", t.TempDir()+"/panic-value", config)
+			err = Build([]string{"testdata/panic-value.go"}, t.TempDir()+"/panic-value", config)
 			if err != nil {
 				w := &bytes.Buffer{}
 				diagnostics.CreateDiagnostics(err).WriteTo(w, "")
@@ -517,7 +517,7 @@ func TestBuild(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			err = Build("testdata/channel.go", t.TempDir()+"/channel-noheap", config)
+			err = Build([]string{"testdata/channel.go"}, t.TempDir()+"/channel-noheap", config)
 			if err != nil {
 				w := &bytes.Buffer{}
 				diagnostics.CreateDiagnostics(err).WriteTo(w, "")
@@ -536,7 +536,7 @@ func TestBuild(t *testing.T) {
 				t.Fatal(err)
 			}
 			for _, path := range []string{"testdata/gc.go", "testdata/finalizerinvariants.go"} {
-				err = Build(path, t.TempDir()+"/gc-noheap", config)
+				err = Build([]string{path}, t.TempDir()+"/gc-noheap", config)
 				if err != nil {
 					w := &bytes.Buffer{}
 					diagnostics.CreateDiagnostics(err).WriteTo(w, "")
@@ -569,7 +569,7 @@ func TestBuild(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			err = Build("testdata/trivialpanic.go", t.TempDir()+"/trivialpanic", config)
+			err = Build([]string{"testdata/trivialpanic.go"}, t.TempDir()+"/trivialpanic", config)
 			if err != nil {
 				w := &bytes.Buffer{}
 				diagnostics.CreateDiagnostics(err).WriteTo(w, "")
@@ -585,7 +585,7 @@ func TestBuild(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			err = Build("testdata/trivialpanic.go", t.TempDir()+"/trivialpanic", config)
+			err = Build([]string{"testdata/trivialpanic.go"}, t.TempDir()+"/trivialpanic", config)
 			if err != nil {
 				w := &bytes.Buffer{}
 				diagnostics.CreateDiagnostics(err).WriteTo(w, "")
@@ -1165,7 +1165,7 @@ func TestWASINoSchedulerPoll(t *testing.T) {
 			}
 
 			output := &bytes.Buffer{}
-			_, err = buildAndRun("testdata/wasi-poll-noscheduler.go", config, output, []string{tc.name}, nil, time.Minute, func(cmd *exec.Cmd, result *builder.BuildResult) error {
+			_, err = buildAndRun([]string{"testdata/wasi-poll-noscheduler.go"}, config, output, []string{tc.name}, nil, time.Minute, func(cmd *exec.Cmd, result *builder.BuildResult) error {
 				cmd.Stdin = reader
 				return cmd.Run()
 			})

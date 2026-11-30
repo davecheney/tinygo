@@ -22,7 +22,7 @@ func TestNoPanicOptLevels(t *testing.T) {
 				t.Fatal(err)
 			}
 			tmpdir := t.TempDir()
-			_, err = builder.Build("testdata/errors/nopanic-check.go", filepath.Join(tmpdir, "main.wasm"), tmpdir, config)
+			_, err = builder.Build([]string{"testdata/errors/nopanic-check.go"}, filepath.Join(tmpdir, "main.wasm"), tmpdir, config)
 			if opt == "0" {
 				if err != nil {
 					t.Fatal(err)
