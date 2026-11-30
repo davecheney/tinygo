@@ -39,7 +39,7 @@ func TestChannelLayouts(t *testing.T) {
 		t.Fatal(err)
 	}
 	config := &compileopts.Config{Options: options, Target: target}
-	program, err := loader.Load(config, "./testdata/channel.go", types.Config{
+	program, err := loader.Load(config, []string{"./testdata/channel.go"}, types.Config{
 		Sizes: types.SizesFor("gc", "386"),
 	})
 	if err != nil {
@@ -972,7 +972,7 @@ func testCompilePackageWithDebug(t *testing.T, options *compileopts.Options, fil
 	defer machine.Dispose()
 
 	// Load entire program AST into memory.
-	lprogram, err := loader.Load(config, "./testdata/"+file, types.Config{
+	lprogram, err := loader.Load(config, []string{"./testdata/" + file}, types.Config{
 		Sizes: Sizes(machine),
 	})
 	if err != nil {

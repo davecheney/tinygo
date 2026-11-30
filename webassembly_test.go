@@ -43,7 +43,7 @@ func TestWebAssembly(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			result, err := builder.Build("testdata/trivialpanic.go", ".wasm", tmpdir, config)
+			result, err := builder.Build([]string{"testdata/trivialpanic.go"}, ".wasm", tmpdir, config)
 			if err != nil {
 				t.Fatal("failed to build binary:", err)
 			}
@@ -163,7 +163,7 @@ func TestWasmExport(t *testing.T) {
 			if tc.file != "" {
 				filename = tc.file
 			}
-			result, err := builder.Build("testdata/"+filename, ".wasm", tmpdir, buildConfig)
+			result, err := builder.Build([]string{"testdata/" + filename}, ".wasm", tmpdir, buildConfig)
 			if err != nil {
 				t.Fatal("failed to build binary:", err)
 			}
@@ -292,7 +292,7 @@ func TestWasmLegacyExport(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	result, err := builder.Build("testdata/wasi-legacy.go", ".wasm", t.TempDir(), buildConfig)
+	result, err := builder.Build([]string{"testdata/wasi-legacy.go"}, ".wasm", t.TempDir(), buildConfig)
 	if err != nil {
 		t.Fatal("failed to build binary:", err)
 	}
@@ -336,7 +336,7 @@ func TestWasmExportHeapInuse(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	result, err := builder.Build("testdata/wasmexport-heap.go", ".wasm", tmpdir, buildConfig)
+	result, err := builder.Build([]string{"testdata/wasmexport-heap.go"}, ".wasm", tmpdir, buildConfig)
 	if err != nil {
 		t.Fatal("failed to build binary:", err)
 	}
@@ -394,7 +394,7 @@ func TestWasmFuncOf(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	result, err := builder.Build("testdata/wasmfunc.go", ".wasm", tmpdir, buildConfig)
+	result, err := builder.Build([]string{"testdata/wasmfunc.go"}, ".wasm", tmpdir, buildConfig)
 	if err != nil {
 		t.Fatal("failed to build binary:", err)
 	}
@@ -434,7 +434,7 @@ func TestWasmExportJS(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			result, err := builder.Build("testdata/wasmexport-noscheduler.go", ".wasm", tmpdir, buildConfig)
+			result, err := builder.Build([]string{"testdata/wasmexport-noscheduler.go"}, ".wasm", tmpdir, buildConfig)
 			if err != nil {
 				t.Fatal("failed to build binary:", err)
 			}
@@ -463,7 +463,7 @@ func TestWasmExportFinalizersJS(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	result, err := builder.Build("testdata/wasmexport-finalizer.go", ".wasm", tmpdir, buildConfig)
+	result, err := builder.Build([]string{"testdata/wasmexport-finalizer.go"}, ".wasm", tmpdir, buildConfig)
 	if err != nil {
 		t.Fatal("failed to build binary:", err)
 	}
@@ -504,7 +504,7 @@ func TestWasmExit(t *testing.T) {
 			}
 			buildConfig.Target.Emulator = "node testdata/wasmexit.js {}"
 			output := &bytes.Buffer{}
-			_, err = buildAndRun("testdata/wasmexit.go", buildConfig, output, []string{tc.name}, nil, time.Minute, func(cmd *exec.Cmd, result *builder.BuildResult) error {
+			_, err = buildAndRun([]string{"testdata/wasmexit.go"}, buildConfig, output, []string{tc.name}, nil, time.Minute, func(cmd *exec.Cmd, result *builder.BuildResult) error {
 				return cmd.Run()
 			})
 			if err != nil {
@@ -539,7 +539,7 @@ func TestWASIPanicTraceback(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			result, err := builder.Build("testdata/panic-traceback.go", ".wasm", t.TempDir(), config)
+			result, err := builder.Build([]string{"testdata/panic-traceback.go"}, ".wasm", t.TempDir(), config)
 			if err != nil {
 				t.Fatal("failed to build binary:", err)
 			}

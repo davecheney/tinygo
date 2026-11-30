@@ -55,7 +55,7 @@ func main() {
 				t.Fatal(err)
 			}
 			var output bytes.Buffer
-			_, err = buildAndRun(path, config, &output, nil, nil, 2*time.Minute, func(cmd *exec.Cmd, result *builder.BuildResult) error {
+			_, err = buildAndRun([]string{path}, config, &output, nil, nil, 2*time.Minute, func(cmd *exec.Cmd, result *builder.BuildResult) error {
 				return cmd.Run()
 			})
 			if err != nil {
@@ -160,7 +160,7 @@ func main() {
 				t.Fatal(err)
 			}
 			var output bytes.Buffer
-			_, err = buildAndRun(path, config, &output, nil, nil, 2*time.Minute, func(cmd *exec.Cmd, result *builder.BuildResult) error {
+			_, err = buildAndRun([]string{path}, config, &output, nil, nil, 2*time.Minute, func(cmd *exec.Cmd, result *builder.BuildResult) error {
 				return cmd.Run()
 			})
 			if err != nil {
@@ -376,7 +376,7 @@ func TestBuild(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			err = Build("testdata/panic-value.go", t.TempDir()+"/panic-value", config)
+			err = Build([]string{"testdata/panic-value.go"}, t.TempDir()+"/panic-value", config)
 			if err != nil {
 				w := &bytes.Buffer{}
 				diagnostics.CreateDiagnostics(err).WriteTo(w, "")
@@ -422,7 +422,7 @@ func TestBuild(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			err = Build("testdata/trivialpanic.go", t.TempDir()+"/trivialpanic", config)
+			err = Build([]string{"testdata/trivialpanic.go"}, t.TempDir()+"/trivialpanic", config)
 			if err != nil {
 				w := &bytes.Buffer{}
 				diagnostics.CreateDiagnostics(err).WriteTo(w, "")
@@ -438,7 +438,7 @@ func TestBuild(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			err = Build("testdata/trivialpanic.go", t.TempDir()+"/trivialpanic", config)
+			err = Build([]string{"testdata/trivialpanic.go"}, t.TempDir()+"/trivialpanic", config)
 			if err != nil {
 				w := &bytes.Buffer{}
 				diagnostics.CreateDiagnostics(err).WriteTo(w, "")

@@ -144,7 +144,7 @@ func printCommand(cmd string, args ...string) {
 }
 
 // Build compiles and links the given package and writes it to outpath.
-func Build(pkgName, outpath string, config *compileopts.Config) error {
+func Build(pkgNames []string, outpath string, config *compileopts.Config) error {
 	if config.Target != nil && config.Target.InheritableOnly {
 		return errInheritableOnly
 	}
@@ -166,7 +166,7 @@ func Build(pkgName, outpath string, config *compileopts.Config) error {
 	}
 
 	// Do the build.
-	result, err := builder.Build(pkgName, buildOutpath, tmpdir, config)
+	result, err := builder.Build(pkgNames, buildOutpath, tmpdir, config)
 	if err != nil {
 		return err
 	}
@@ -178,18 +178,18 @@ func Build(pkgName, outpath string, config *compileopts.Config) error {
 		// written to outpath and so we don't need to do anything.
 
 		if outpath == "" {
-			if strings.HasSuffix(pkgName, ".go") {
+			if strings.HasSuffix(pkgNames[0], ".go") {
 				// A Go file was specified directly on the command line.
 				// Base the binary name off of it.
-				outpath = filepath.Base(pkgName[:len(pkgName)-3]) + config.DefaultBinaryExtension()
+				outpath = filepath.Base(strings.TrimSuffix(pkgNames[0], ".go")) + config.DefaultBinaryExtension()
 			} else {
 				// Pick a default output path based on the main directory.
 				outpath = filepath.Base(result.MainDir) + config.DefaultBinaryExtension()
 			}
 		} else if fi, statErr := os.Stat(outpath); statErr == nil && fi.IsDir() {
 			var name string
-			if strings.HasSuffix(pkgName, ".go") {
-				name = filepath.Base(pkgName[:len(pkgName)-3]) + config.DefaultBinaryExtension()
+			if strings.HasSuffix(pkgNames[0], ".go") {
+				name = filepath.Base(strings.TrimSuffix(pkgNames[0], ".go")) + config.DefaultBinaryExtension()
 			} else {
 				name = filepath.Base(result.MainDir) + config.DefaultBinaryExtension()
 			}
@@ -305,7 +305,7 @@ func Test(pkgName string, standardPackage bool, stdout, stderr io.Writer, option
 	passed := false
 	var duration time.Duration
 	var importPath string
-	_, err = buildAndRunTo(pkgName, buildOutpath, config, output, flags, nil, 0, func(cmd *exec.Cmd, result *builder.BuildResult) error {
+	_, err = buildAndRunTo([]string{pkgName}, buildOutpath, config, output, flags, nil, 0, func(cmd *exec.Cmd, result *builder.BuildResult) error {
 		importPath = strings.TrimSuffix(result.ImportPath, ".test")
 		if (testConfig.CompileOnly || outpath != "") && result.Binary != "" {
 			// Write test binary to the specified file name.
@@ -410,7 +410,7 @@ func validateOutputFormat(outpath, expectedExt string) error {
 }
 
 // Flash builds and flashes the built binary to the given serial port.
-func Flash(pkgName, port, outpath string, options *compileopts.Options) error {
+func Flash(pkgNames []string, port, outpath string, options *compileopts.Options) error {
 	config, err := builder.NewConfig(options)
 	if err != nil {
 		return err
@@ -477,7 +477,7 @@ func Flash(pkgName, port, outpath string, options *compileopts.Options) error {
 		}
 	}
 	// Build the binary.
-	result, err := builder.Build(pkgName, fileExt, tmpdir, config)
+	result, err := builder.Build(pkgNames, fileExt, tmpdir, config)
 	if err != nil {
 		return err
 	}
@@ -667,7 +667,7 @@ func prepareFlashCommand(target *compileopts.TargetSpec, fileExt, binary, port s
 //
 // Note: this command is expected to execute just before exiting, as it
 // modifies global state.
-func Debug(debugger, pkgName string, ocdOutput bool, options *compileopts.Options) error {
+func Debug(debugger string, pkgNames []string, ocdOutput bool, options *compileopts.Options) error {
 	config, err := builder.NewConfig(options)
 	if err != nil {
 		return err
@@ -694,7 +694,7 @@ func Debug(debugger, pkgName string, ocdOutput bool, options *compileopts.Option
 
 	// Build the binary to debug.
 	format, fileExt := config.EmulatorFormat()
-	result, err := builder.Build(pkgName, fileExt, tmpdir, config)
+	result, err := builder.Build(pkgNames, fileExt, tmpdir, config)
 	if err != nil {
 		return err
 	}
@@ -906,7 +906,7 @@ func Debug(debugger, pkgName string, ocdOutput bool, options *compileopts.Option
 // the options, it will run the program directly on the host or will run it in
 // an emulator. For example, -target=wasm will cause the binary to be run inside
 // of a WebAssembly VM.
-func Run(pkgName string, options *compileopts.Options, cmdArgs []string) error {
+func Run(pkgNames []string, options *compileopts.Options, cmdArgs []string) error {
 	config, err := builder.NewConfig(options)
 	if err != nil {
 		return err
@@ -916,7 +916,7 @@ func Run(pkgName string, options *compileopts.Options, cmdArgs []string) error {
 		return errInheritableOnly
 	}
 
-	_, err = buildAndRun(pkgName, config, os.Stdout, cmdArgs, nil, 0, func(cmd *exec.Cmd, result *builder.BuildResult) error {
+	_, err = buildAndRun(pkgNames, config, os.Stdout, cmdArgs, nil, 0, func(cmd *exec.Cmd, result *builder.BuildResult) error {
 		// Give the program our stdin, as `go run` does.
 		// See https://github.com/tinygo-org/tinygo/issues/1287
 		cmd.Stdin = os.Stdin
@@ -929,13 +929,13 @@ func Run(pkgName string, options *compileopts.Options, cmdArgs []string) error {
 // errors to os.Stderr. It takes care of emulators (qemu, wasmtime, etc) and
 // passes command line arguments and environment variables in a way appropriate
 // for the given emulator.
-func buildAndRun(pkgName string, config *compileopts.Config, stdout io.Writer, cmdArgs, environmentVars []string, timeout time.Duration, run func(cmd *exec.Cmd, result *builder.BuildResult) error) (*builder.BuildResult, error) {
-	return buildAndRunTo(pkgName, "", config, stdout, cmdArgs, environmentVars, timeout, run)
+func buildAndRun(pkgNames []string, config *compileopts.Config, stdout io.Writer, cmdArgs, environmentVars []string, timeout time.Duration, run func(cmd *exec.Cmd, result *builder.BuildResult) error) (*builder.BuildResult, error) {
+	return buildAndRunTo(pkgNames, "", config, stdout, cmdArgs, environmentVars, timeout, run)
 }
 
 // buildAndRunTo is like buildAndRun, but a non-empty outpath extension picks
 // the output format instead of the emulator.
-func buildAndRunTo(pkgName, outpath string, config *compileopts.Config, stdout io.Writer, cmdArgs, environmentVars []string, timeout time.Duration, run func(cmd *exec.Cmd, result *builder.BuildResult) error) (*builder.BuildResult, error) {
+func buildAndRunTo(pkgNames []string, outpath string, config *compileopts.Config, stdout io.Writer, cmdArgs, environmentVars []string, timeout time.Duration, run func(cmd *exec.Cmd, result *builder.BuildResult) error) (*builder.BuildResult, error) {
 	// Determine whether we're on a system that supports environment variables
 	// and command line parameters (operating systems, WASI) or not (baremetal,
 	// WebAssembly in the browser). If we're on a system without an environment,
@@ -992,7 +992,7 @@ func buildAndRunTo(pkgName, outpath string, config *compileopts.Config, stdout i
 	if outpath == "" {
 		outpath = fileExt
 	}
-	result, err := builder.Build(pkgName, outpath, tmpdir, config)
+	result, err := builder.Build(pkgNames, outpath, tmpdir, config)
 	if err != nil {
 		return nil, err
 	}
@@ -1839,6 +1839,38 @@ func parseGoLinkFlag(flagsString string) (map[string]map[string]string, []string
 	return map[string]map[string]string(globalVarValues), externalFlags, nil
 }
 
+// packageArgs returns the package to build from the positional arguments. Like
+// go build, this is either a single package or a list of .go files.
+func packageArgs(command string, args []string) ([]string, error) {
+	if len(args) == 0 {
+		return []string{"."}, nil
+	}
+	pkgNames := make([]string, len(args))
+	for i, arg := range args {
+		if len(args) > 1 && !strings.HasSuffix(arg, ".go") {
+			return nil, fmt.Errorf("%s accepts one package or a list of .go files, but %q is not a .go file", command, arg)
+		}
+		pkgNames[i] = filepath.ToSlash(arg)
+	}
+	return pkgNames, nil
+}
+
+// runArgs splits the arguments of tinygo run into the package and the program
+// arguments. Like go run, all leading .go files are part of the package.
+func runArgs(args []string) (pkgNames, cmdArgs []string) {
+	n := 0
+	for n < len(args) && strings.HasSuffix(args[n], ".go") {
+		n++
+	}
+	if n == 0 && len(args) > 0 {
+		n = 1
+	}
+	for _, arg := range args[:n] {
+		pkgNames = append(pkgNames, filepath.ToSlash(arg))
+	}
+	return pkgNames, args[n:]
+}
+
 // getListOfPackages returns a standard list of packages for a given list that might
 // include wildards using `go list`.
 func getListOfPackages(pkgs []string, options *compileopts.Options) ([]loader.PackageJSON, error) {
@@ -2107,11 +2139,9 @@ func main() {
 
 	switch command {
 	case "build":
-		pkgName := "."
-		if flag.NArg() == 1 {
-			pkgName = filepath.ToSlash(flag.Arg(0))
-		} else if flag.NArg() > 1 {
-			fmt.Fprintln(os.Stderr, "build only accepts a single positional argument: package name, but multiple were specified")
+		pkgNames, err := packageArgs(command, flag.Args())
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
 			usage(command)
 			os.Exit(1)
 		}
@@ -2122,12 +2152,17 @@ func main() {
 
 		config, err := builder.NewConfig(options)
 		handleCompilerError(err)
-		err = Build(pkgName, outpath, config)
+		err = Build(pkgNames, outpath, config)
 		printBuildOutput(err, *flagJSON)
 	case "flash", "gdb", "lldb":
-		pkgName := filepath.ToSlash(flag.Arg(0))
+		pkgNames, err := packageArgs(command, flag.Args())
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			usage(command)
+			os.Exit(1)
+		}
 		if command == "flash" {
-			err := Flash(pkgName, *port, outpath, options)
+			err := Flash(pkgNames, *port, outpath, options)
 			printBuildOutput(err, *flagJSON)
 		} else {
 			if !options.Debug {
@@ -2135,7 +2170,7 @@ func main() {
 				usage(command)
 				os.Exit(1)
 			}
-			err := Debug(command, pkgName, *ocdOutput, options)
+			err := Debug(command, pkgNames, *ocdOutput, options)
 			printBuildOutput(err, *flagJSON)
 		}
 	case "run":
@@ -2144,8 +2179,8 @@ func main() {
 			usage(command)
 			os.Exit(1)
 		}
-		pkgName := filepath.ToSlash(flag.Arg(0))
-		err := Run(pkgName, options, flag.Args()[1:])
+		pkgNames, cmdArgs := runArgs(flag.Args())
+		err := Run(pkgNames, options, cmdArgs)
 		printBuildOutput(err, *flagJSON)
 	case "test":
 		var pkgNames []string

@@ -54,7 +54,7 @@ func main() {
 		t.Fatal(err)
 	}
 	output := &bytes.Buffer{}
-	_, err = buildAndRun(path, config, output, nil, nil, 10*time.Second, func(cmd *exec.Cmd, result *builder.BuildResult) error {
+	_, err = buildAndRun([]string{path}, config, output, nil, nil, 10*time.Second, func(cmd *exec.Cmd, result *builder.BuildResult) error {
 		cmd.Stdout = output
 		return cmd.Run()
 	})
@@ -149,7 +149,7 @@ func TestGoexitCrash(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			output := &bytes.Buffer{}
-			_, err = buildAndRun("testdata/goexit.go", config, output, []string{tc.name}, nil, time.Minute, func(cmd *exec.Cmd, result *builder.BuildResult) error {
+			_, err = buildAndRun([]string{"testdata/goexit.go"}, config, output, []string{tc.name}, nil, time.Minute, func(cmd *exec.Cmd, result *builder.BuildResult) error {
 				cmd.Stdout = nil
 				cmd.Stderr = nil
 				data, err := cmd.CombinedOutput()
@@ -182,7 +182,7 @@ func TestGoexitCrash(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			result, err := builder.Build("testdata/goexit.go", ".wasm", t.TempDir(), config)
+			result, err := builder.Build([]string{"testdata/goexit.go"}, ".wasm", t.TempDir(), config)
 			if err != nil {
 				t.Fatal("failed to build binary:", err)
 			}
@@ -222,7 +222,7 @@ func TestRuntimeFatal(t *testing.T) {
 	}
 
 	output := &bytes.Buffer{}
-	_, err = buildAndRun("testdata/runtimefatal.go", config, output, nil, nil, time.Minute, func(cmd *exec.Cmd, result *builder.BuildResult) error {
+	_, err = buildAndRun([]string{"testdata/runtimefatal.go"}, config, output, nil, nil, time.Minute, func(cmd *exec.Cmd, result *builder.BuildResult) error {
 		cmd.Stdout = nil
 		cmd.Stderr = nil
 		data, err := cmd.CombinedOutput()
@@ -270,7 +270,7 @@ func TestStdin(t *testing.T) {
 			}
 
 			output := &bytes.Buffer{}
-			_, err = buildAndRun(TESTDATA+"/stdin.go", config, output, nil, nil, time.Minute, func(cmd *exec.Cmd, result *builder.BuildResult) error {
+			_, err = buildAndRun([]string{TESTDATA + "/stdin.go"}, config, output, nil, nil, time.Minute, func(cmd *exec.Cmd, result *builder.BuildResult) error {
 				cmd.Stdin = strings.NewReader("hello\nworld\nexit\n")
 				return cmd.Run()
 			})
@@ -301,7 +301,7 @@ func TestRuntimeGOROOT(t *testing.T) {
 			}
 
 			output := &bytes.Buffer{}
-			_, err = buildAndRun("testdata/runtimegoroot.go", config, output, nil, test.environment, time.Minute, func(cmd *exec.Cmd, _ *builder.BuildResult) error {
+			_, err = buildAndRun([]string{"testdata/runtimegoroot.go"}, config, output, nil, test.environment, time.Minute, func(cmd *exec.Cmd, _ *builder.BuildResult) error {
 				return cmd.Run()
 			})
 			if err != nil {
@@ -337,7 +337,7 @@ func TestRuntimeGODEBUG(t *testing.T) {
 			}
 
 			output := &bytes.Buffer{}
-			_, err = buildAndRun(test.program, config, output, nil, test.environment, time.Minute, func(cmd *exec.Cmd, _ *builder.BuildResult) error {
+			_, err = buildAndRun([]string{test.program}, config, output, nil, test.environment, time.Minute, func(cmd *exec.Cmd, _ *builder.BuildResult) error {
 				return cmd.Run()
 			})
 			if err != nil {

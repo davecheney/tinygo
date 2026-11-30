@@ -42,7 +42,7 @@ func TestBuildAndRunBuildErrorReturnsNil(t *testing.T) {
 		Options: &compileopts.Options{Semaphore: sema},
 		Target:  &compileopts.TargetSpec{Libc: "unknown"},
 	}
-	result, err := buildAndRun("", config, io.Discard, nil, nil, 0, func(cmd *exec.Cmd, result *builder.BuildResult) error {
+	result, err := buildAndRun(nil, config, io.Discard, nil, nil, 0, func(cmd *exec.Cmd, result *builder.BuildResult) error {
 		t.Fatal("run callback called after a build error")
 		return nil
 	})
@@ -55,7 +55,7 @@ func TestBuildAndRunBuildErrorReturnsNil(t *testing.T) {
 }
 
 func TestFlashRejectsUnsupportedFirmwareExtension(t *testing.T) {
-	err := Flash("testdata/print.go", "", "firmware.bin", &compileopts.Options{Target: "pico", Semaphore: sema})
+	err := Flash([]string{"testdata/print.go"}, "", "firmware.bin", &compileopts.Options{Target: "pico", Semaphore: sema})
 	want := "target pico does not support firmware output extension .bin; use .elf, .hex, or .uf2"
 	if err == nil || err.Error() != want {
 		t.Fatalf("Flash() error = %v, want %q", err, want)
@@ -84,9 +84,86 @@ func TestBuildOutputDirectoryWithFirmwareSuffix(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	err = Build("does/not/exist", outputDir, config)
+	err = Build([]string{"does/not/exist"}, outputDir, config)
 	if err == nil || strings.Contains(err.Error(), "does not support firmware output extension") {
 		t.Fatalf("Build() error = %v, want a package-loading error rather than an extension error", err)
+	}
+}
+
+func TestPackageArgs(t *testing.T) {
+	for _, tc := range []struct {
+		args    []string
+		want    []string
+		wantErr string
+	}{
+		{args: nil, want: []string{"."}},
+		{args: []string{"./cmd/app"}, want: []string{"./cmd/app"}},
+		{args: []string{"main.go"}, want: []string{"main.go"}},
+		{args: []string{"main.go", "message.go"}, want: []string{"main.go", "message.go"}},
+		{args: []string{"main.go", "."}, wantErr: `build accepts one package or a list of .go files, but "." is not a .go file`},
+		{args: []string{"./a", "./b"}, wantErr: `build accepts one package or a list of .go files, but "./a" is not a .go file`},
+	} {
+		got, err := packageArgs("build", tc.args)
+		if tc.wantErr != "" {
+			if err == nil || err.Error() != tc.wantErr {
+				t.Errorf("packageArgs(%q) error = %v, want %q", tc.args, err, tc.wantErr)
+			}
+			continue
+		}
+		if err != nil || !slices.Equal(got, tc.want) {
+			t.Errorf("packageArgs(%q) = %q, %v, want %q", tc.args, got, err, tc.want)
+		}
+	}
+}
+
+func TestRunArgs(t *testing.T) {
+	for _, tc := range []struct {
+		args        []string
+		wantPkgs    []string
+		wantCmdArgs []string
+	}{
+		{[]string{"main.go"}, []string{"main.go"}, []string{}},
+		{[]string{"main.go", "message.go", "arg"}, []string{"main.go", "message.go"}, []string{"arg"}},
+		{[]string{"main.go", "-v", "other.go"}, []string{"main.go"}, []string{"-v", "other.go"}},
+		{[]string{".", "main.go"}, []string{"."}, []string{"main.go"}},
+		{[]string{"./cmd/app", "-v"}, []string{"./cmd/app"}, []string{"-v"}},
+	} {
+		pkgs, cmdArgs := runArgs(tc.args)
+		if !slices.Equal(pkgs, tc.wantPkgs) || !slices.Equal(cmdArgs, tc.wantCmdArgs) {
+			t.Errorf("runArgs(%q) = %q, %q, want %q, %q", tc.args, pkgs, cmdArgs, tc.wantPkgs, tc.wantCmdArgs)
+		}
+	}
+}
+
+func TestMultipleFiles(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	files := map[string]string{
+		"main.go":    "package main\n\nimport \"os\"\n\nfunc main() {\n\tprintln(message, os.Args[1])\n}\n",
+		"message.go": "package main\n\nconst message = \"hello from both files\"\n",
+	}
+	for name, data := range files {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(data), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	outpath := filepath.Join(dir, "out")
+	cmd := trimPathCommand(t, dir, "build", "-o", outpath, "main.go", "message.go")
+	if output, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("build failed: %v\n%s", err, output)
+	}
+	if _, err := os.Stat(outpath); err != nil {
+		t.Fatal(err)
+	}
+
+	cmd = trimPathCommand(t, dir, "run", "message.go", "main.go", "arg")
+	output, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("run failed: %v\n%s", err, output)
+	}
+	if got, want := strings.TrimSpace(string(output)), "hello from both files arg"; got != want {
+		t.Errorf("run output = %q, want %q", got, want)
 	}
 }
 
@@ -607,7 +684,7 @@ func runTestWithConfig(name string, t *testing.T, options compileopts.Options, c
 
 	// Build the test binary.
 	stdout := &bytes.Buffer{}
-	_, err = buildAndRun(pkgName, config, stdout, cmdArgs, environmentVars, 2*time.Minute, func(cmd *exec.Cmd, result *builder.BuildResult) error {
+	_, err = buildAndRun([]string{pkgName}, config, stdout, cmdArgs, environmentVars, 2*time.Minute, func(cmd *exec.Cmd, result *builder.BuildResult) error {
 		if config.EmulatorName() == "simavr" {
 			// simavr before v1.8 wrote firmware output to stderr and loader logs
 			// to stdout, but PR #490 swapped these streams:
@@ -773,7 +850,7 @@ func TestInitAllDWARF(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	result, err := builder.Build("testdata/init.go", "", t.TempDir(), config)
+	result, err := builder.Build([]string{"testdata/init.go"}, "", t.TempDir(), config)
 	if err != nil {
 		t.Fatal("failed to build binary:", err)
 	}

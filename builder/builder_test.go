@@ -24,7 +24,7 @@ func TestBuildRejectsUnsupportedFirmwareExtension(t *testing.T) {
 				Options: options,
 				Target:  target,
 			}
-			_, err = Build("does/not/exist", "firmware.bin", t.TempDir(), config)
+			_, err = Build([]string{"does/not/exist"}, "firmware.bin", t.TempDir(), config)
 			want := "target " + targetName + " does not support firmware output extension .bin; use .elf, .hex, or .uf2"
 			if err == nil || err.Error() != want {
 				t.Fatalf("Build() error = %v, want %q", err, want)
@@ -38,7 +38,7 @@ func TestBuildErrorReturnsNil(t *testing.T) {
 		Options: &compileopts.Options{Semaphore: sema},
 		Target:  &compileopts.TargetSpec{Libc: "unknown"},
 	}
-	result, err := Build("", "", t.TempDir(), config)
+	result, err := Build(nil, "", t.TempDir(), config)
 	if err == nil || err.Error() != "unknown libc: unknown" {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -117,7 +117,7 @@ func TestBuildRejectsZeroCapacitySemaphore(t *testing.T) {
 				Options: &compileopts.Options{Semaphore: tc.semaphore},
 				Target:  &compileopts.TargetSpec{Libc: "unknown"},
 			}
-			result, err := Build("", "", t.TempDir(), config)
+			result, err := Build(nil, "", t.TempDir(), config)
 			if err == nil || err.Error() != "cannot run 0 jobs at a time" {
 				t.Fatalf("Build() error = %v, want cannot run 0 jobs at a time", err)
 			}
@@ -143,7 +143,7 @@ func TestBuildSharesSemaphore(t *testing.T) {
 	for range 16 {
 		go func() {
 			<-start
-			_, err := Build("does/not/exist", "firmware.bin", tmpdir, config)
+			_, err := Build([]string{"does/not/exist"}, "firmware.bin", tmpdir, config)
 			results <- err
 		}()
 	}

@@ -273,7 +273,7 @@ func TestWASIWorkingDirectory(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			result, err := builder.Build(TESTDATA+"/env.go", "wasm", t.TempDir(), config)
+			result, err := builder.Build([]string{TESTDATA + "/env.go"}, "wasm", t.TempDir(), config)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -325,7 +325,7 @@ func TestWASIp2WorkingDirectory(t *testing.T) {
 		t.Fatal(err)
 	}
 	dir := t.TempDir()
-	result, err := builder.Build("testdata/wasip2_cwd.go", "wasm", dir, config)
+	result, err := builder.Build([]string{"testdata/wasip2_cwd.go"}, "wasm", dir, config)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -593,7 +593,7 @@ func TestFileAccess(t *testing.T) {
 				}
 				config.Target.Emulator = strings.Replace(config.Target.Emulator, " {}", " "+mounts+" {}", 1)
 				output := &bytes.Buffer{}
-				_, err = buildAndRun(pkgName, config, output, nil, nil, time.Minute, func(cmd *exec.Cmd, _ *builder.BuildResult) error {
+				_, err = buildAndRun([]string{pkgName}, config, output, nil, nil, time.Minute, func(cmd *exec.Cmd, _ *builder.BuildResult) error {
 					var dirs []string
 					for _, arg := range cmd.Args {
 						if strings.HasPrefix(arg, "--dir=") {

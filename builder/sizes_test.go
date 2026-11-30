@@ -329,7 +329,7 @@ func buildBinaryInDir(targetString, pkgName, opt, tmpdir string, trimPath bool) 
 		Options: &options,
 		Target:  target,
 	}
-	result, err := Build(pkgName, "", tmpdir, config)
+	result, err := Build([]string{pkgName}, "", tmpdir, config)
 	if err != nil {
 		return nil, fmt.Errorf("could not build: %w", err)
 	}

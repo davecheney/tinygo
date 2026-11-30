@@ -101,13 +101,13 @@ type packageAction struct {
 }
 
 // Build performs a single package to executable Go build. It takes in a package
-// name, an output path, and set of compile options and from that it manages the
-// whole compilation process.
+// name (or a list of .go files), an output path, and set of compile options and
+// from that it manages the whole compilation process.
 // The configuration must have a semaphore with positive capacity.
 //
 // The error value may be of type *MultiError. Callers will likely want to check
 // for this case and print such errors individually.
-func Build(pkgName, outpath, tmpdir string, config *compileopts.Config) (*BuildResult, error) {
+func Build(pkgNames []string, outpath, tmpdir string, config *compileopts.Config) (*BuildResult, error) {
 	sema := config.Options.Semaphore
 	if cap(sema) == 0 {
 		return nil, errors.New("cannot run 0 jobs at a time")
@@ -265,7 +265,7 @@ func Build(pkgName, outpath, tmpdir string, config *compileopts.Config) (*BuildR
 	defer machine.Dispose()
 
 	// Load entire program AST into memory.
-	lprogram, err := loader.Load(config, pkgName, types.Config{
+	lprogram, err := loader.Load(config, pkgNames, types.Config{
 		Sizes: compiler.Sizes(machine),
 	})
 	if err != nil {
@@ -1176,7 +1176,7 @@ func Build(pkgName, outpath, tmpdir string, config *compileopts.Config) (*BuildR
 					fmt.Printf("%7d %7d %7d %7d | %7d %7d | total\n", sizes.Code, sizes.ROData, sizes.Data, sizes.BSS, sizes.Code+sizes.ROData+sizes.Data, sizes.Data+sizes.BSS)
 				case "html":
 					const filename = "size-report.html"
-					err := writeSizeReport(sizes, filename, pkgName)
+					err := writeSizeReport(sizes, filename, strings.Join(pkgNames, " "))
 					if err != nil {
 						return err
 					}

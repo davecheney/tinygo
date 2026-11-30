@@ -124,7 +124,7 @@ func compileGoFileForTesting(t *testing.T, filename string) llvm.Module {
 	defer machine.Dispose()
 
 	// Load entire program AST into memory.
-	lprogram, err := loader.Load(config, filename, types.Config{
+	lprogram, err := loader.Load(config, []string{filename}, types.Config{
 		Sizes: compiler.Sizes(machine),
 	})
 	if err != nil {

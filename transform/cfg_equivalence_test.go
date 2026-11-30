@@ -93,7 +93,7 @@ func compilePackagesForTesting(t *testing.T, filename string) (mods []llvm.Modul
 	if err != nil {
 		t.Fatal("failed to create target machine:", err)
 	}
-	lprogram, err := loader.Load(config, filename, types.Config{Sizes: compiler.Sizes(machine)})
+	lprogram, err := loader.Load(config, []string{filename}, types.Config{Sizes: compiler.Sizes(machine)})
 	if err != nil {
 		t.Fatal("failed to load program:", err)
 	}
