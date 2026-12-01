@@ -9,11 +9,23 @@ func putchar(c byte) {
 }
 
 func getchar() byte {
-	// dummy, TODO
-	return 0
+	uart := stdioUART()
+	for uart.Buffered() == 0 {
+		Gosched()
+	}
+	v, _ := uart.ReadByte()
+	return v
 }
 
 func buffered() int {
-	// dummy, TODO
-	return 0
+	return stdioUART().Buffered()
+}
+
+// stdioUART configures UART0 on first use, as PutcharUART does, so that its
+// interrupt fills the receive buffer.
+func stdioUART() *machine.UART {
+	if !machine.UART0.Configured {
+		machine.UART0.Configure(machine.UARTConfig{})
+	}
+	return machine.UART0
 }
