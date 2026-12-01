@@ -120,6 +120,7 @@ type lowerInterfacesPass struct {
 	keepMethodNames bool
 	methodFuncNames map[string]struct{} // nil keeps all exported method functions
 	dynamicMethods  bool
+	standardAttrs   *llvmutil.StandardAttributes // created on first use, see addStandardAttributes
 }
 
 // LowerInterfaces lowers all intermediate interface calls and globals that are
@@ -1090,7 +1091,7 @@ func (p *lowerInterfacesPass) defineInterfaceMethodFunc(fn llvm.Value, itf *inte
 	actualType.SetName("actualType")
 	fn.SetLinkage(llvm.InternalLinkage)
 	fn.SetUnnamedAddr(true)
-	AddStandardAttributes(fn, p.config)
+	p.addStandardAttributes(fn)
 
 	// Collect the params that will be passed to the functions to call.
 	// These params exclude the receiver (which may actually consist of multiple
@@ -1319,7 +1320,7 @@ func (p *lowerInterfacesPass) defineInterfaceAssertFunc(fn llvm.Value, itf *inte
 	actualType.SetName("actualType")
 	fn.SetLinkage(llvm.InternalLinkage)
 	fn.SetUnnamedAddr(true)
-	AddStandardAttributes(fn, p.config)
+	p.addStandardAttributes(fn)
 
 	entry := p.ctx.AddBasicBlock(fn, "entry")
 	p.builder.SetInsertPointAtEnd(entry)
@@ -1625,4 +1626,14 @@ func isSubsetOf(sub, super map[string]struct{}) bool {
 		}
 	}
 	return true
+}
+
+// addStandardAttributes adds the standard function attributes to fn. It creates
+// them on first use, because config has no optimization level in some tests.
+func (p *lowerInterfacesPass) addStandardAttributes(fn llvm.Value) {
+	if p.standardAttrs == nil {
+		attrs := standardAttributes(p.config).Create(p.ctx)
+		p.standardAttrs = &attrs
+	}
+	p.standardAttrs.Apply(fn)
 }
