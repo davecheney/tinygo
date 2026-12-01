@@ -768,6 +768,7 @@ func (c *context) getReflectCallWrapper(sig *types.Signature) llvm.Value {
 	}, false)
 	wrapper := llvm.AddFunction(c.mod, name, wrapperType)
 	wrapper.SetLinkage(llvm.WeakODRLinkage)
+	c.addStandardAttributes(wrapper)
 
 	irbuilder := c.mod.NewBuilder()
 	defer irbuilder.Dispose()
