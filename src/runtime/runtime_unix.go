@@ -388,6 +388,9 @@ var signalFutex futex.Futex
 // signals into this value.
 var receivedSignals atomic.Uint32
 
+// Mask of signals that signal_ignore set and signal_enable did not clear after.
+var ignoredSignals atomic.Uint32
+
 //go:linkname signal_enable os/signal.signal_enable
 func signal_enable(s uint32) {
 	if s >= 32 {
@@ -399,6 +402,7 @@ func signal_enable(s uint32) {
 	// Non-atomic on purpose. Only waitForEvents reads hasSignals, and the
 	// threads scheduler never calls it, so the watcher does not depend on it.
 	hasSignals = true
+	ignoredSignals.And(^(uint32(1) << s))
 
 	// Under the threads scheduler only sleepTicks reaches checkSignals.
 	startSignalWatcher()
@@ -439,7 +443,13 @@ func signal_ignore(s uint32) {
 		// receivedSignals into a uint32 array.
 		runtimePanicAt(returnAddress(0), errUnsupportedSignal)
 	}
+	ignoredSignals.Or(uint32(1) << s)
 	tinygo_signal_ignore(s)
+}
+
+//go:linkname signal_ignored os/signal.signal_ignored
+func signal_ignored(s uint32) bool {
+	return s < 32 && ignoredSignals.Load()&(uint32(1)<<s) != 0
 }
 
 //go:linkname signal_disable os/signal.signal_disable

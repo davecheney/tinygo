@@ -27,7 +27,9 @@ func main() {
 	// Stop notifying.
 	// (This is just a smoke test, it's difficult to test the default behavior
 	// in a unit test).
+	println("ignored before:", signal.Ignored(syscall.SIGUSR1))
 	signal.Ignore(syscall.SIGUSR1)
+	println("ignored after:", signal.Ignored(syscall.SIGUSR1))
 
 	signal.Stop(c)
 

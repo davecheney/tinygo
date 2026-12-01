@@ -1,2 +1,4 @@
 got expected signal
+ignored before: false
+ignored after: true
 exiting signal program
