@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/rogpeppe/go-internal/diff"
@@ -45,6 +46,10 @@ func Normalize(s string) string {
 
 	// LLVM 22 renamed the wasm32-unknown-wasi triple to wasm32-unknown-wasip1.
 	s = strings.ReplaceAll(s, `target triple = "wasm32-unknown-wasi"`, `target triple = "wasm32-unknown-wasip1"`)
+
+	// LLVM 23 prints infinities and NaNs as +inf, +qnan, +nan(0x1) or
+	// +snan(0x1). Older LLVM printed their bits in hex.
+	s = fpSpecialRe.ReplaceAllStringFunc(s, fpSpecialToHex)
 
 	return s
 }
@@ -91,6 +96,55 @@ var targetMemAttrRe = regexp.MustCompile(`(,\s*target_mem\d*: none)+`)
 // nofreeCapturesNoneRe matches LLVM 23's added 'nofree' on a parameter that's
 // already 'captures(none)'.
 var nofreeCapturesNoneRe = regexp.MustCompile(`\bnofree\s+((?:(?:readonly|readnone|writeonly|nonnull)\s+)?captures\(none\))`)
+
+// fpSpecialRe matches an LLVM 23 infinity or NaN constant after its type.
+// The payload of nan() and snan() is in the mantissa bits of that type,
+// below the quiet bit. A constant without a type in front, such as the second
+// operand of fadd, is not matched.
+var fpSpecialRe = regexp.MustCompile(`\b(half|bfloat|float|double) ([+-])(inf|qnan|nan\(0x[0-9A-Fa-f]+\)|snan\(0x[0-9A-Fa-f]+\))`)
+
+// fpSpecialToHex rewrites a match of fpSpecialRe to the hex spelling of LLVM
+// 22. LLVM 22 printed half and bfloat as their bits (0xH, 0xR), and float and
+// double as the bits of the equal double value.
+func fpSpecialToHex(match string) string {
+	m := fpSpecialRe.FindStringSubmatch(match)
+	typ, negative, value := m[1], m[2] == "-", m[3]
+
+	mantissaBits := map[string]uint{"half": 10, "bfloat": 7, "float": 23, "double": 52}[typ]
+	quietBit := uint64(1) << (mantissaBits - 1)
+	var mantissa uint64
+	switch {
+	case value == "inf":
+	case value == "qnan":
+		mantissa = quietBit
+	case strings.HasPrefix(value, "nan("):
+		mantissa = quietBit | parsePayload(value)
+	default: // snan(0x...)
+		mantissa = parsePayload(value)
+	}
+
+	var sign uint64
+	if negative {
+		sign = 1
+	}
+	switch typ {
+	case "half":
+		return fmt.Sprintf("%s 0xH%04X", typ, sign<<15|0x1f<<10|mantissa)
+	case "bfloat":
+		return fmt.Sprintf("%s 0xR%04X", typ, sign<<15|0xff<<7|mantissa)
+	case "float":
+		// A float NaN keeps its payload when it widens to double.
+		mantissa <<= 52 - 23
+	}
+	return fmt.Sprintf("%s 0x%016X", typ, sign<<63|0x7ff<<52|mantissa)
+}
+
+// parsePayload returns the hex payload inside "nan(0x...)" or "snan(0x...)".
+func parsePayload(value string) uint64 {
+	hex := value[strings.Index(value, "0x")+2 : len(value)-1]
+	payload, _ := strconv.ParseUint(hex, 16, 64)
+	return payload
+}
 
 // normalizeCapturesAttr rewrites the pre-LLVM21 'nocapture' attribute to the
 // LLVM 21+ 'captures(none)' spelling, and drops LLVM 23's added
