@@ -1,4 +1,4 @@
-//go:build sunxi
+//go:build sunxi || bcm2835
 
 package interrupt
 
