@@ -1,4 +1,5 @@
 {
 	"inherits": ["bcm2835"],
-	"build-tags": ["raspberrypi_zero_w", "bcm283x_miniuart"]
+	"build-tags": ["raspberrypi_zero_w", "bcm283x_miniuart"],
+	"flash-command": "uboot-flash.py {elf} {port}"
 }

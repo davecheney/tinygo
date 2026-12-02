@@ -1,4 +1,5 @@
 {
 	"inherits": ["bcm2836"],
-	"build-tags": ["raspberrypi_2b", "bcm283x_pl011"]
+	"build-tags": ["raspberrypi_2b", "bcm283x_pl011"],
+	"flash-command": "uboot-flash.py {elf} {port}"
 }
