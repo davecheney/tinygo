@@ -31,13 +31,13 @@ func rulesFor(target targetInfo, opts options, hostOS string) ruleSet {
 	r.skipPackage("net/rpc")
 	// Tests assume runtime.Compiler is gc or gccgo, or pass it to the go command.
 	r.skipPackage("go/build")
-	// Go's map implementation needs internal/abi.MapType.
-	r.skipPackage("go/internal/gccgoimporter")
-	r.skipPackage("go/internal/gcimporter")
+	// go/build reports unknown compiler "tinygo".
 	r.skipPackage("go/internal/srcimporter")
+	// importer.Default returns nil when runtime.Compiler is "tinygo".
 	r.skipPackage("go/types")
-	r.skipPackage("hash/maphash")
 	r.skipPackage("internal/types/errors")
+	// Comparable allocates when it boxes the value, and memhash fails the smhasher avalanche test.
+	r.skipPackage("hash/maphash")
 	// OID encoding and self-signed certificate tests fail.
 	r.skipPackage("crypto/x509")
 	if wasi {
@@ -379,6 +379,10 @@ func rulesFor(target targetInfo, opts options, hostOS string) ruleSet {
 		r.skipPackage("os")
 		r.skipPackage("testing")
 		r.skipPackage("text/template")
+	}
+	// TestGoxImporter reads export data from testdata.
+	if baremetal {
+		r.skipTest("go/internal/gccgoimporter", `TestGoxImporter`)
 	}
 	// Go 1.27's DES boundary tests need mprotect.
 	if baremetal {
