@@ -6,12 +6,10 @@ package runtime
 // recorded in PanicState, and is cleared before deferred calls can schedule.
 var unwindPendingSignal bool
 
-//go:inline
 func getUnwindSignal() bool {
 	return unwindPendingSignal
 }
 
-//go:inline
 func setUnwindSignal(unwinding bool) {
 	unwindPendingSignal = unwinding
 }
