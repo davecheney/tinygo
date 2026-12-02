@@ -85,10 +85,18 @@ package main
 
 import (
 	"machine"
-	"runtime"
 	"runtime/volatile"
 	"unsafe"
 )
+
+// The runtime console. On most targets it uses machine.Serial, but some
+// targets provide their own console without a machine.Serial.
+//
+//go:linkname putchar runtime.putchar
+func putchar(c byte)
+
+//go:linkname getchar runtime.getchar
+func getchar() byte
 
 // regBits is 8 on AVR, which has 16-bit pointers, and 32 on other targets.
 const regBits = 8 << (2 * (^uintptr(0) >> 16 & 1))
@@ -96,7 +104,7 @@ const regBits = 8 << (2 * (^uintptr(0) >> 16 & 1))
 func main() {
 	var dr, ar uintptr
 	for {
-		ch := waitChar()
+		ch := getchar()
 		switch ch {
 		case '[':
 			dr = 0
@@ -115,17 +123,19 @@ func main() {
 		case '^':
 			store(ar, load(ar)^dr)
 		}
-		machine.Serial.WriteByte(ch)
+		putchar(ch)
 		switch ch {
 		case 'l':
 			dr = load(ar)
-			machine.Serial.WriteByte('\r')
+			putchar('\r')
 			writeHex(dr)
-			machine.Serial.WriteByte('\r')
+			putchar('\r')
 		case '?':
-			machine.Serial.WriteByte('\r')
-			machine.Serial.Write([]byte(machine.Device))
-			machine.Serial.WriteByte('\r')
+			putchar('\r')
+			for i := 0; i < len(machine.Device); i++ {
+				putchar(machine.Device[i])
+			}
+			putchar('\r')
 		}
 	}
 }
@@ -148,20 +158,12 @@ func store(addr, v uintptr) {
 func writeHex(v uintptr) {
 	const digits = "0123456789abcdef"
 	if regBits == 8 {
-		machine.Serial.WriteByte(digits[uint8(v)>>4])
-		machine.Serial.WriteByte(digits[uint8(v)&0xf])
+		putchar(digits[uint8(v)>>4])
+		putchar(digits[uint8(v)&0xf])
 		return
 	}
 	for n := uintptr(regBits / 4); n > 0; n-- {
-		machine.Serial.WriteByte(digits[v>>(regBits-4)&0xf])
+		putchar(digits[v>>(regBits-4)&0xf])
 		v <<= 4
 	}
-}
-
-func waitChar() uint8 {
-	for machine.Serial.Buffered() == 0 {
-		runtime.Gosched()
-	}
-	ch, _ := machine.Serial.ReadByte()
-	return ch
 }
