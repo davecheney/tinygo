@@ -51,6 +51,19 @@ func Normalize(s string) string {
 	// +snan(0x1). Older LLVM printed their bits in hex.
 	s = fpSpecialRe.ReplaceAllStringFunc(s, fpSpecialToHex)
 
+	// LLVM 23 prints a float that has no short decimal form as its own bits,
+	// for example f0x4F800000. Older LLVM printed the bits of the equal double.
+	s = floatBitsRe.ReplaceAllStringFunc(s, floatBitsToHex)
+
+	// LLVM 23 instcombine rewrites the source element type of a GEP with one
+	// index to an i8 array of the same size. Do the same on both sides.
+	s = normalizeGEPTypes(s)
+
+	// The numbers of the attribute groups change when LLVM adds or removes an
+	// attribute. Compare the contents of the groups and not their numbers. This
+	// runs last, so that the groups contain the normalized attributes.
+	s = resolveAttributeGroups(s)
+
 	return s
 }
 
