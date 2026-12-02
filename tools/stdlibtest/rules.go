@@ -32,7 +32,6 @@ func rulesFor(target targetInfo, opts options, hostOS string) ruleSet {
 	// Tests assume runtime.Compiler is gc or gccgo, or pass it to the go command.
 	r.skipPackage("go/build")
 	// Go's map implementation needs internal/abi.MapType.
-	r.skipPackage("go/importer")
 	r.skipPackage("go/internal/gccgoimporter")
 	r.skipPackage("go/internal/gcimporter")
 	r.skipPackage("go/internal/srcimporter")
