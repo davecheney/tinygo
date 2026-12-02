@@ -1,4 +1,4 @@
-//go:build baremetal && !(gameboyadvance && mgbadebug) && !sunxi
+//go:build baremetal && !(gameboyadvance && mgbadebug)
 
 package runtime
 
