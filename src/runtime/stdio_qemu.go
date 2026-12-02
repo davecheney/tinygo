@@ -65,10 +65,13 @@ func uartReceived() bool {
 }
 
 // initStdio enables the CMSDK UART transmitter and receiver. QEMU drops a byte
-// that is written while the transmitter is disabled.
+// that is written while the transmitter is disabled. QEMU stops reading input
+// while the receiver is disabled and starts again only when DATA is read, so
+// initStdio reads DATA once.
 func initStdio() {
 	if qemuCMSDKUART {
 		cmsdkBaudDiv.Set(16)
 		cmsdkCtrl.Set(1<<0 | 1<<1) // TX and RX enable
+		cmsdkData.Get()
 	}
 }
