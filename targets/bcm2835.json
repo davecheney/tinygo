@@ -21,6 +21,7 @@
 		"--gc-sections",
 		"-z", "max-page-size=4096"
 	],
+	"serial": "uart",
 	"linkerscript": "targets/bcm2835.ld",
 	"extra-files": [
 		"targets/bcm2835.S",
