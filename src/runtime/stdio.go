@@ -1,4 +1,4 @@
-//go:build baremetal && !(gameboyadvance && mgbadebug)
+//go:build baremetal && !(gameboyadvance && mgbadebug) && !bcm2835
 
 package runtime
 
