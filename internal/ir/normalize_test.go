@@ -78,6 +78,9 @@ func TestNormalizeLLVM23Canonical(t *testing.T) {
 		{"GEP over a byte",
 			wasm + "  %2 = getelementptr inbounds i8, ptr %p, i32 %i\n",
 			wasm + "  %2 = getelementptr inbounds i8, ptr %p, i32 %i\n"},
+		{"add flags",
+			"  %8 = add i32 %2, 1\n  %9 = sub nsw i32 %8, 1\n",
+			"  %8 = add nuw i32 %2, 1\n  %9 = sub nuw nsw i32 %8, 1\n"},
 		{"attribute groups",
 			"declare void @llvm.lifetime.start.p0(ptr captures(none)) #8\n" +
 				"declare void @llvm.memcpy.p0.p0.i32(ptr, ptr, i32, i1 immarg) #2\n" +
@@ -103,5 +106,9 @@ func TestNormalizeLLVM23Canonical(t *testing.T) {
 	// A changed attribute group must still differ.
 	if Diff("  call void @f() #1\nattributes #1 = { nounwind }\n", "  call void @f() #1\nattributes #1 = { nounwind willreturn }\n") == "" {
 		t.Error("different attribute groups compared equal")
+	}
+	// The compiler sets nuw on mul, so a changed mul flag must still differ.
+	if Diff("  %s = mul nuw i32 %a, %b\n", "  %s = mul i32 %a, %b\n") == "" {
+		t.Error("mul with and without nuw compared equal")
 	}
 }

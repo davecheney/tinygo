@@ -59,6 +59,10 @@ func Normalize(s string) string {
 	// index to an i8 array of the same size. Do the same on both sides.
 	s = normalizeGEPTypes(s)
 
+	// TinyGo does not set nuw or nsw on add or sub. instcombine infers these
+	// flags, and LLVM 23 infers them in more places than LLVM 22.
+	s = addSubFlagsRe.ReplaceAllString(s, "= $1 ")
+
 	// The numbers of the attribute groups change when LLVM adds or removes an
 	// attribute. Compare the contents of the groups and not their numbers. This
 	// runs last, so that the groups contain the normalized attributes.

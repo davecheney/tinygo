@@ -13,6 +13,9 @@ import (
 // floatBitsRe matches a float constant that LLVM 23 prints as its own bits.
 var floatBitsRe = regexp.MustCompile(`\bf0x([0-9A-Fa-f]{8})\b`)
 
+// addSubFlagsRe matches the nuw and nsw flags of an add or sub instruction.
+var addSubFlagsRe = regexp.MustCompile(`= (add|sub)(?: nuw)?(?: nsw)? `)
+
 // floatBitsToHex rewrites a match of floatBitsRe to the hex spelling of LLVM
 // 22, which is the bits of the double with the same value.
 func floatBitsToHex(match string) string {
