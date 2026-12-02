@@ -1,0 +1,4 @@
+{
+	"inherits": ["sunxi-h3"],
+	"build-tags": ["nanopi_neo_air"]
+}
