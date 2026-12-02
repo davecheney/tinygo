@@ -292,19 +292,14 @@ func psramPins() {
 	ioMuxFunction(&esp.IO_MUX.GPIO10, 2)
 }
 
-// ioMuxFunction and ioMuxDrive use volatile.LoadUint32 and StoreUint32. In a test
-// build Register32.Get and Set were not inlined here, so they ran from flash.
-//
 //go:section .iram.psram
 func ioMuxFunction(reg *volatile.Register32, function uint32) {
-	v := volatile.LoadUint32(&reg.Reg)&^esp.IO_MUX_GPIO16_MCU_SEL_Msk | function<<esp.IO_MUX_GPIO16_MCU_SEL_Pos
-	volatile.StoreUint32(&reg.Reg, v)
+	reg.ReplaceBits(function, esp.IO_MUX_GPIO16_MCU_SEL_Msk>>esp.IO_MUX_GPIO16_MCU_SEL_Pos, esp.IO_MUX_GPIO16_MCU_SEL_Pos)
 }
 
 //go:section .iram.psram
 func ioMuxDrive(reg *volatile.Register32, drive uint32) {
-	v := volatile.LoadUint32(&reg.Reg)&^esp.IO_MUX_GPIO16_FUN_DRV_Msk | drive<<esp.IO_MUX_GPIO16_FUN_DRV_Pos
-	volatile.StoreUint32(&reg.Reg, v)
+	reg.ReplaceBits(drive, esp.IO_MUX_GPIO16_FUN_DRV_Msk>>esp.IO_MUX_GPIO16_FUN_DRV_Pos, esp.IO_MUX_GPIO16_FUN_DRV_Pos)
 }
 
 // psramCacheInit sets the PSRAM read and write commands of the cache.
