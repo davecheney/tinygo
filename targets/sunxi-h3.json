@@ -20,6 +20,7 @@
 	"ldflags": [
 		"--gc-sections"
 	],
+	"serial": "uart",
 	"linkerscript": "targets/sunxi-h3.ld",
 	"extra-files": [
 		"targets/sunxi-h3.S",
