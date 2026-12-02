@@ -212,6 +212,10 @@ smoketest-samd: | build/smoke
 	@$(MD5SUM) $(SMOKE_OUT).hex
 	$(TINYGO) build -size short -o $(SMOKE_OUT).gba -target=gameboy-advance     examples/gba-display
 	@$(MD5SUM) $(SMOKE_OUT).gba
+	$(TINYGO) build -size short -o $(SMOKE_OUT).bin -target=nanopi-neo-air      examples/blinky1
+	@$(MD5SUM) $(SMOKE_OUT).bin
+	$(TINYGO) build -size short -o $(SMOKE_OUT).bin -target=nanopi-neo-air      examples/repl
+	@$(MD5SUM) $(SMOKE_OUT).bin
 	$(TINYGO) build -size short -o $(SMOKE_OUT).hex -target=grandcentral-m4     examples/blinky1
 	@$(MD5SUM) $(SMOKE_OUT).hex
 	$(TINYGO) build -size short -o $(SMOKE_OUT).hex -target=itsybitsy-m4        examples/blinky1
@@ -916,9 +920,12 @@ smoketest-quick: smoketest-host | build/smoke
 	# i.MX RT1062, Cortex-M7
 	$(TINYGO) build -size short -o $(SMOKE_OUT).hex -target=teensy41            examples/blinky1
 	@$(MD5SUM) $(SMOKE_OUT).hex
-	# ARM7TDMI, the only target that is not Thumb-2
+	# ARM7TDMI, ARMv4T in ARM state
 	$(TINYGO) build -size short -o $(SMOKE_OUT).gba -target=gameboy-advance     examples/gba-display
 	@$(MD5SUM) $(SMOKE_OUT).gba
+	# Allwinner H3, Cortex-A7 (ARMv7-A) in ARM state with hardware floating point
+	$(TINYGO) build -size short -o $(SMOKE_OUT).bin -target=nanopi-neo-air      examples/blinky1
+	@$(MD5SUM) $(SMOKE_OUT).bin
 	# AVR, ATmega328p
 	$(TINYGO) build -size short -o $(SMOKE_OUT).hex -target=arduino-uno         examples/blinky1
 	@$(MD5SUM) $(SMOKE_OUT).hex

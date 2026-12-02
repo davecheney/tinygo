@@ -1,0 +1,30 @@
+{
+	"inheritable-only": true,
+	"llvm-target": "armv7a-none-eabihf",
+	"cpu": "cortex-a7",
+	"features": "+armv7-a,+d32,+dsp,+fp16,+fp64,+hwdiv,+hwdiv-arm,+neon,+read-tp-tpidruro,+vfp2,+vfp2sp,+vfp3,+vfp3d16,+vfp3d16sp,+vfp3sp,+vfp4,+vfp4d16,+vfp4d16sp,+vfp4sp,-aes,-bf16,-cdecp0,-cdecp1,-cdecp2,-cdecp3,-cdecp4,-cdecp5,-cdecp6,-cdecp7,-crc,-crypto,-dotprod,-fp-armv8,-fp-armv8d16,-fp-armv8d16sp,-fp-armv8sp,-fp16fml,-fullfp16,-i8mm,-lob,-mve,-mve.fp,-pacbti,-ras,-sb,-sha2,-thumb-mode",
+	"build-tags": ["sunxi", "sunxi_h3", "baremetal", "linux", "arm"],
+	"goos": "linux",
+	"goarch": "arm",
+	"linker": "ld.lld",
+	"rtlib": "compiler-rt",
+	"libc": "picolibc",
+	"default-stack-size": 16384,
+	"cflags": [
+		"-Werror",
+		"-fshort-enums",
+		"-fomit-frame-pointer",
+		"-fno-exceptions", "-fno-unwind-tables", "-fno-asynchronous-unwind-tables",
+		"-ffunction-sections", "-fdata-sections"
+	],
+	"ldflags": [
+		"--gc-sections"
+	],
+	"linkerscript": "targets/sunxi-h3.ld",
+	"extra-files": [
+		"targets/sunxi-h3.S",
+		"src/runtime/asm_arm.S"
+	],
+	"flash-command": "sh -c 'sunxi-fel spl \"${SUNXI_FEL_SPL:?set SUNXI_FEL_SPL to a u-boot-sunxi-with-spl.bin for this board}\" write 0x40000000 {bin} exe 0x40000000'",
+	"gdb": ["gdb-multiarch"]
+}
