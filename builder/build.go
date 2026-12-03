@@ -275,9 +275,9 @@ func Build(pkgNames []string, outpath, tmpdir string, config *compileopts.Config
 	defer machine.Dispose()
 
 	// Load entire program AST into memory.
-	lprogram, err := loader.Load(config, pkgNames, types.Config{
+	lprogram, err := loader.Load(config, types.Config{
 		Sizes: compiler.Sizes(machine),
-	})
+	}, pkgNames...)
 	if err != nil {
 		return nil, err
 	}

@@ -133,7 +133,10 @@ type EmbedFile struct {
 // package). The inputs are a single package or a list of .go files that form
 // one package. Call .Parse() afterwards to parse all Go files (including CGo
 // processing, if necessary).
-func Load(config *compileopts.Config, inputs []string, typeChecker types.Config) (*Program, error) {
+func Load(config *compileopts.Config, typeChecker types.Config, inputs ...string) (*Program, error) {
+	if len(inputs) == 0 {
+		return nil, errors.New("no package or Go files specified")
+	}
 	return load(config, inputs, typeChecker, false, nil)
 }
 

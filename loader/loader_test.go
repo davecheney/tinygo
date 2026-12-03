@@ -81,6 +81,34 @@ import "C"
 	}
 }
 
+func TestLoadWithoutInputs(t *testing.T) {
+	t.Setenv("GOFLAGS", "")
+	t.Setenv("GOWORK", "off")
+	dir := t.TempDir()
+	for name, content := range map[string]string{
+		"go.mod":   "module example.com/probe\n\ngo 1.25.0\n",
+		"probe.go": "package probe\n",
+	} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	_, minor, err := goenv.GetGorootVersion()
+	if err != nil {
+		t.Fatal(err)
+	}
+	config := &compileopts.Config{
+		Options:        &compileopts.Options{Directory: dir},
+		Target:         &compileopts.TargetSpec{GOOS: runtime.GOOS, GOARCH: runtime.GOARCH},
+		GoMinorVersion: minor,
+	}
+
+	program, err := Load(config, types.Config{})
+	if want := "no package or Go files specified"; program != nil || err == nil || err.Error() != want {
+		t.Fatalf("Load without inputs returned a program: %t, error: %v; want no program and %q", program != nil, err, want)
+	}
+}
+
 func TestPackageTestContext(t *testing.T) {
 	t.Setenv("GOFLAGS", "")
 	dir := t.TempDir()
@@ -121,7 +149,7 @@ func TestPackageTestContext(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			config.TestConfig.StandardPackage = test.standard
-			program, err := Load(config, []string{test.pkg}, types.Config{})
+			program, err := Load(config, types.Config{}, test.pkg)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -186,7 +214,7 @@ func TestPackageWorkingDirectory(t *testing.T) {
 			if got := strings.TrimSpace(string(output)); got != dir {
 				t.Fatalf("package directory = %q, want %q", got, dir)
 			}
-			program, err := Load(config, []string{"."}, types.Config{})
+			program, err := Load(config, types.Config{}, ".")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -197,7 +225,7 @@ func TestPackageWorkingDirectory(t *testing.T) {
 				t.Fatal("Load did not initialize the default semaphore")
 			}
 			config.Options.Semaphore = make(chan struct{}, 2)
-			withSemaphore, err := Load(config, []string{"."}, types.Config{})
+			withSemaphore, err := Load(config, types.Config{}, ".")
 			if err != nil {
 				t.Fatal(err)
 			}

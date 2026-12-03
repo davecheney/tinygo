@@ -43,9 +43,9 @@ func compileRuntimeForTesting(t *testing.T) llvm.Module {
 	}
 	defer machine.Dispose()
 
-	lprogram, err := loader.Load(config, []string{"./testdata/allocs2.go"}, types.Config{
+	lprogram, err := loader.Load(config, types.Config{
 		Sizes: compiler.Sizes(machine),
-	})
+	}, "./testdata/allocs2.go")
 	if err != nil {
 		t.Fatal("failed to load runtime:", err)
 	}
