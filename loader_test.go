@@ -284,7 +284,7 @@ func TestWASIWorkingDirectory(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			result, err := builder.Build([]string{TESTDATA + "/env.go"}, "wasm", t.TempDir(), config)
+			result, err := builder.Build("wasm", t.TempDir(), config, TESTDATA+"/env.go")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -349,7 +349,7 @@ func testWASIComponentWorkingDirectory(t *testing.T, target string, wasmtimeFlag
 		t.Fatal(err)
 	}
 	dir := t.TempDir()
-	result, err := builder.Build([]string{"testdata/wasip2_cwd.go"}, "wasm", dir, config)
+	result, err := builder.Build("wasm", dir, config, "testdata/wasip2_cwd.go")
 	if err != nil {
 		t.Fatal(err)
 	}

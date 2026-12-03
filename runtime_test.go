@@ -182,7 +182,7 @@ func TestGoexitCrash(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			result, err := builder.Build([]string{"testdata/goexit.go"}, ".wasm", t.TempDir(), config)
+			result, err := builder.Build(".wasm", t.TempDir(), config, "testdata/goexit.go")
 			if err != nil {
 				t.Fatal("failed to build binary:", err)
 			}

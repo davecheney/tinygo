@@ -208,7 +208,7 @@ func testNoRuntime(t *testing.T, target, scheduler string, tests []noRuntimeTest
 						t.Fatal(err)
 					}
 					out := filepath.Join(tmpdir, "main.ll")
-					_, err = builder.Build([]string{path}, out, tmpdir, config)
+					_, err = builder.Build(out, tmpdir, config, path)
 					if tc.fail {
 						if err == nil || !strings.Contains(err.Error(), "//go:noruntime function ") || !strings.Contains(err.Error(), " remains reachable at runtime") {
 							t.Fatalf("expected noruntime error, got %v", err)

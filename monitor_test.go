@@ -32,7 +32,7 @@ func TestTraceback(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	result, err := builder.Build([]string{"testdata/trivialpanic.go"}, ".elf", tmpdir, config)
+	result, err := builder.Build(".elf", tmpdir, config, "testdata/trivialpanic.go")
 	if err != nil {
 		t.Fatal(err)
 	}

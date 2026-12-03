@@ -166,7 +166,7 @@ func Build(pkgNames []string, outpath string, config *compileopts.Config) error 
 	}
 
 	// Do the build.
-	result, err := builder.Build(pkgNames, buildOutpath, tmpdir, config)
+	result, err := builder.Build(buildOutpath, tmpdir, config, pkgNames...)
 	if err != nil {
 		return err
 	}
@@ -533,7 +533,7 @@ func Flash(pkgNames []string, port, outpath string, options *compileopts.Options
 		}
 	}
 	// Build the binary.
-	result, err := builder.Build(pkgNames, fileExt, tmpdir, config)
+	result, err := builder.Build(fileExt, tmpdir, config, pkgNames...)
 	if err != nil {
 		return err
 	}
@@ -750,7 +750,7 @@ func Debug(debugger string, pkgNames []string, ocdOutput bool, options *compileo
 
 	// Build the binary to debug.
 	format, fileExt := config.EmulatorFormat()
-	result, err := builder.Build(pkgNames, fileExt, tmpdir, config)
+	result, err := builder.Build(fileExt, tmpdir, config, pkgNames...)
 	if err != nil {
 		return err
 	}
@@ -1048,7 +1048,7 @@ func buildAndRunTo(pkgNames []string, outpath string, config *compileopts.Config
 	if outpath == "" {
 		outpath = fileExt
 	}
-	result, err := builder.Build(pkgNames, outpath, tmpdir, config)
+	result, err := builder.Build(outpath, tmpdir, config, pkgNames...)
 	if err != nil {
 		return nil, err
 	}
