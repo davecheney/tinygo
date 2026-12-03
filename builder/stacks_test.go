@@ -29,7 +29,7 @@ func TestPrintStacksWithoutAutomaticStackSize(t *testing.T) {
 	}
 	// Stack sizes cannot be computed for wasm, so an error is expected. A freed
 	// module would crash here instead.
-	if _, err := Build([]string{"examples/serial"}, "", t.TempDir(), config); err == nil {
+	if _, err := Build("", t.TempDir(), config, "examples/serial"); err == nil {
 		t.Log("built with -print-stacks")
 	}
 }

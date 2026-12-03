@@ -100,14 +100,13 @@ type packageAction struct {
 	UndefinedGlobals []string          // globals that are left as external globals (no initializer)
 }
 
-// Build performs a single package to executable Go build. It takes in a package
-// name (or a list of .go files), an output path, and set of compile options and
-// from that it manages the whole compilation process.
+// Build compiles a Go package to an executable. The inputs are a package name
+// or a list of .go files.
 // The configuration must have a semaphore with positive capacity.
 //
 // The error value may be of type *MultiError. Callers will likely want to check
 // for this case and print such errors individually.
-func Build(pkgNames []string, outpath, tmpdir string, config *compileopts.Config) (*BuildResult, error) {
+func Build(outpath, tmpdir string, config *compileopts.Config, inputs ...string) (*BuildResult, error) {
 	sema := config.Options.Semaphore
 	if cap(sema) == 0 {
 		return nil, errors.New("cannot run 0 jobs at a time")
@@ -267,7 +266,7 @@ func Build(pkgNames []string, outpath, tmpdir string, config *compileopts.Config
 	// Load entire program AST into memory.
 	lprogram, err := loader.Load(config, types.Config{
 		Sizes: compiler.Sizes(machine),
-	}, pkgNames...)
+	}, inputs...)
 	if err != nil {
 		return nil, err
 	}
@@ -1176,7 +1175,7 @@ func Build(pkgNames []string, outpath, tmpdir string, config *compileopts.Config
 					fmt.Printf("%7d %7d %7d %7d | %7d %7d | total\n", sizes.Code, sizes.ROData, sizes.Data, sizes.BSS, sizes.Code+sizes.ROData+sizes.Data, sizes.Data+sizes.BSS)
 				case "html":
 					const filename = "size-report.html"
-					err := writeSizeReport(sizes, filename, strings.Join(pkgNames, " "))
+					err := writeSizeReport(sizes, filename, strings.Join(inputs, " "))
 					if err != nil {
 						return err
 					}

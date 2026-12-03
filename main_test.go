@@ -850,7 +850,7 @@ func TestInitAllDWARF(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	result, err := builder.Build([]string{"testdata/init.go"}, "", t.TempDir(), config)
+	result, err := builder.Build("", t.TempDir(), config, "testdata/init.go")
 	if err != nil {
 		t.Fatal("failed to build binary:", err)
 	}
