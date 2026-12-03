@@ -116,11 +116,13 @@ func TestPackageArgs(t *testing.T) {
 		wantErr string
 	}{
 		{args: nil, want: []string{"."}},
-		{args: []string{"./cmd/app"}, want: []string{"./cmd/app"}},
+		{args: []string{"./cmd/gofmt"}, want: []string{"./cmd/gofmt"}},
 		{args: []string{"main.go"}, want: []string{"main.go"}},
-		{args: []string{"main.go", "message.go"}, want: []string{"main.go", "message.go"}},
+		{args: []string{"main.go", "format.go"}, want: []string{"main.go", "format.go"}},
+		{args: []string{""}, wantErr: "build: package or Go file must not be blank"},
+		{args: []string{"main.go", " \t"}, wantErr: "build: package or Go file must not be blank"},
 		{args: []string{"main.go", "."}, wantErr: `build accepts one package or a list of .go files, but "." is not a .go file`},
-		{args: []string{"./a", "./b"}, wantErr: `build accepts one package or a list of .go files, but "./a" is not a .go file`},
+		{args: []string{"./cmd/gofmt", "./cmd/goimports"}, wantErr: `build accepts one package or a list of .go files, but "./cmd/gofmt" is not a .go file`},
 	} {
 		got, err := packageArgs("build", tc.args)
 		if tc.wantErr != "" {
@@ -140,16 +142,26 @@ func TestRunArgs(t *testing.T) {
 		args        []string
 		wantPkgs    []string
 		wantCmdArgs []string
+		wantErr     string
 	}{
-		{[]string{"main.go"}, []string{"main.go"}, []string{}},
-		{[]string{"main.go", "message.go", "arg"}, []string{"main.go", "message.go"}, []string{"arg"}},
-		{[]string{"main.go", "-v", "other.go"}, []string{"main.go"}, []string{"-v", "other.go"}},
-		{[]string{".", "main.go"}, []string{"."}, []string{"main.go"}},
-		{[]string{"./cmd/app", "-v"}, []string{"./cmd/app"}, []string{"-v"}},
+		{wantErr: "no package specified"},
+		{args: []string{""}, wantErr: "run: package or Go file must not be blank"},
+		{args: []string{" \t", "-w"}, wantErr: "run: package or Go file must not be blank"},
+		{args: []string{"main.go"}, wantPkgs: []string{"main.go"}},
+		{args: []string{"main.go", "format.go", "-w", "example.go"}, wantPkgs: []string{"main.go", "format.go"}, wantCmdArgs: []string{"-w", "example.go"}},
+		{args: []string{".", "example.go"}, wantPkgs: []string{"."}, wantCmdArgs: []string{"example.go"}},
+		{args: []string{"./cmd/gofmt", "-l", "example.go"}, wantPkgs: []string{"./cmd/gofmt"}, wantCmdArgs: []string{"-l", "example.go"}},
+		{args: []string{"main.go", ""}, wantPkgs: []string{"main.go"}, wantCmdArgs: []string{""}},
 	} {
-		pkgs, cmdArgs := runArgs(tc.args)
-		if !slices.Equal(pkgs, tc.wantPkgs) || !slices.Equal(cmdArgs, tc.wantCmdArgs) {
-			t.Errorf("runArgs(%q) = %q, %q, want %q, %q", tc.args, pkgs, cmdArgs, tc.wantPkgs, tc.wantCmdArgs)
+		pkgs, cmdArgs, err := runArgs(tc.args)
+		if tc.wantErr != "" {
+			if err == nil || err.Error() != tc.wantErr {
+				t.Errorf("runArgs(%q) error = %v, want %q", tc.args, err, tc.wantErr)
+			}
+			continue
+		}
+		if err != nil || !slices.Equal(pkgs, tc.wantPkgs) || !slices.Equal(cmdArgs, tc.wantCmdArgs) {
+			t.Errorf("runArgs(%q) = %q, %q, %v, want %q, %q, nil", tc.args, pkgs, cmdArgs, err, tc.wantPkgs, tc.wantCmdArgs)
 		}
 	}
 }

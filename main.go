@@ -1903,6 +1903,9 @@ func packageArgs(command string, args []string) ([]string, error) {
 	}
 	pkgNames := make([]string, len(args))
 	for i, arg := range args {
+		if strings.TrimSpace(arg) == "" {
+			return nil, fmt.Errorf("%s: package or Go file must not be blank", command)
+		}
 		if len(args) > 1 && !strings.HasSuffix(arg, ".go") {
 			return nil, fmt.Errorf("%s accepts one package or a list of .go files, but %q is not a .go file", command, arg)
 		}
@@ -1913,18 +1916,22 @@ func packageArgs(command string, args []string) ([]string, error) {
 
 // runArgs splits the arguments of tinygo run into the package and the program
 // arguments. Like go run, all leading .go files are part of the package.
-func runArgs(args []string) (pkgNames, cmdArgs []string) {
+func runArgs(args []string) ([]string, []string, error) {
+	if len(args) == 0 {
+		return nil, nil, errors.New("no package specified")
+	}
 	n := 0
 	for n < len(args) && strings.HasSuffix(args[n], ".go") {
 		n++
 	}
-	if n == 0 && len(args) > 0 {
+	if n == 0 {
 		n = 1
 	}
-	for _, arg := range args[:n] {
-		pkgNames = append(pkgNames, filepath.ToSlash(arg))
+	pkgNames, err := packageArgs("run", args[:n])
+	if err != nil {
+		return nil, nil, err
 	}
-	return pkgNames, args[n:]
+	return pkgNames, args[n:], nil
 }
 
 // getListOfPackages returns a standard list of packages for a given list that might
@@ -2234,13 +2241,13 @@ func main() {
 			printBuildOutput(err, *flagJSON)
 		}
 	case "run":
-		if flag.NArg() < 1 {
-			fmt.Fprintln(os.Stderr, "No package specified.")
+		pkgNames, cmdArgs, err := runArgs(flag.Args())
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
 			usage(command)
 			os.Exit(1)
 		}
-		pkgNames, cmdArgs := runArgs(flag.Args())
-		err := Run(pkgNames, options, cmdArgs)
+		err = Run(pkgNames, options, cmdArgs)
 		printBuildOutput(err, *flagJSON)
 	case "test":
 		var pkgNames []string

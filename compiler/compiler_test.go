@@ -9,6 +9,7 @@ import (
 	"go/token"
 	"go/types"
 	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -41,7 +42,7 @@ func TestChannelLayouts(t *testing.T) {
 	config := &compileopts.Config{Options: options, Target: target}
 	program, err := loader.Load(config, types.Config{
 		Sizes: types.SizesFor("gc", "386"),
-	}, "./testdata/channel.go")
+	}, filepath.Join("testdata", "channel.go"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1000,7 +1001,7 @@ func testCompilePackageWithDebug(t *testing.T, options *compileopts.Options, fil
 	// Load entire program AST into memory.
 	lprogram, err := loader.Load(config, types.Config{
 		Sizes: Sizes(machine),
-	}, "./testdata/"+file)
+	}, filepath.Join("testdata", file))
 	if err != nil {
 		t.Fatal("failed to create target machine:", err)
 	}
