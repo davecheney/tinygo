@@ -46,8 +46,8 @@ runs:
       if: steps.cache-llvm-build.outputs.cache-hit != 'true'
       shell: bash
       run: |
-        sudo apt-get update
-        sudo apt-get install --no-install-recommends ninja-build
+        sudo timeout 5m apt-get update
+        sudo timeout 5m apt-get install --no-install-recommends ninja-build
     - name: Build LLVM
       if: steps.cache-llvm-build.outputs.cache-hit != 'true'
       shell: bash
