@@ -269,6 +269,7 @@ jobs:
         uses: actions/checkout@v6
       - uses: ./.github/actions/submodules
       - name: Install apt dependencies
+        timeout-minutes: 5
         run: |
           echo "Show cpuinfo; sometimes useful when troubleshooting"
           cat /proc/cpuinfo
@@ -428,6 +429,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
       - name: Update apt package lists
+        timeout-minutes: 5
         run: |
           sudo apt-get update
       - name: Resolve apt package versions
@@ -448,6 +450,7 @@ jobs:
           path: .apt-cache/archives
           key: apt-debs-noble-${{ hashFiles('apt-package-uris.txt') }}
       - name: Install apt dependencies
+        timeout-minutes: 5
         run: |
           mkdir -p .apt-cache/archives/partial
           sudo apt-get \
@@ -521,6 +524,7 @@ jobs:
         id: version
         run: ./.github/workflows/tinygo-extract-version.sh | tee -a "$GITHUB_OUTPUT"
       - name: Install apt dependencies
+        timeout-minutes: 5
         run: |
           sudo apt-get update
           if [ -n "${{ matrix.toolchain }}" ]; then
@@ -565,14 +569,16 @@ jobs:
         with:
           key: llvm-build-22-linux-${{ matrix.goarch }}-v2-${{ hashFiles('llvm-version.txt') }}
           path: llvm-build
+      - name: Install Ninja for LLVM
+        if: steps.cache-llvm-build.outputs.cache-hit != 'true'
+        timeout-minutes: 5
+        run: sudo apt-get install --no-install-recommends ninja-build
       - name: Build LLVM
         if: steps.cache-llvm-build.outputs.cache-hit != 'true'
         run: |
           # fetch LLVM source
           rm -rf llvm-project
           make llvm-source
-          # Install build dependencies.
-          sudo apt-get install --no-install-recommends ninja-build
           # build!
           make llvm-build CROSS=${{ matrix.toolchain }}
           # Remove unnecessary object files (to reduce cache size).
@@ -592,10 +598,13 @@ jobs:
         with:
           key: binaryen-linux-${{ matrix.goarch }}-v7-${{ steps.binaryen-revision.outputs.revision }}
           path: build/wasm-opt
+      - name: Install Ninja for Binaryen
+        if: steps.cache-binaryen.outputs.cache-hit != 'true'
+        timeout-minutes: 5
+        run: sudo apt-get install --no-install-recommends ninja-build
       - name: Build Binaryen
         if: steps.cache-binaryen.outputs.cache-hit != 'true'
         run: |
-          sudo apt-get install --no-install-recommends ninja-build
           git submodule update --init lib/binaryen
           make CROSS=${{ matrix.toolchain }} binaryen
       - name: Install fpm

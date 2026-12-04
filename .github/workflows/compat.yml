@@ -32,6 +32,7 @@ jobs:
           go-version-file: go.mod
           cache: false
       - name: Install LLVM
+        timeout-minutes: 5
         run: |
           echo 'deb https://apt.llvm.org/jammy/ llvm-toolchain-jammy-${{ env.LLVM }} main' | sudo tee /etc/apt/sources.list.d/llvm.list
           wget -O - https://apt.llvm.org/llvm-snapshot.gpg.key | sudo apt-key add -
