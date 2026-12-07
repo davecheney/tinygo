@@ -31,29 +31,34 @@ IOKit, and the go-llvm copy does not pass `-Wl,` flags to ld.lld.
 
 ## Results
 
-On odessa (Arch Linux, x86_64, system LLVM 23.1.5, go 1.27.4) at `cf0b94cb`
-with `-opt=s`:
+On odessa (Arch Linux, x86_64, system LLVM 23.1.5, go 1.27.4) with
+`-opt=s`:
 
-| Stage | Build time | Size |
-|-------|------------|------|
-| 1 | not timed | 22,969,488 bytes |
-| 2 | 38 s | 43,037,424 bytes |
-| 3 | 1 min 24 s | 43,037,432 bytes |
+| Stage | `f1dd3589` time | `f1dd3589` size | `cf0b94cb` time | `cf0b94cb` size |
+|-------|-----------------|-----------------|-----------------|-----------------|
+| 1 | not timed | 23,057,664 bytes | not timed | 22,969,488 bytes |
+| 2 | 1 min 18 s | 43,233,280 bytes | 38 s | 43,037,424 bytes |
+| 3 | 1 min 56 s | 43,234,448 bytes | 1 min 24 s | 43,037,432 bytes |
 
-All three stages report `0.45.0-dev-cf0b94cb`, and stages 2 and 3 end with
-`built with tinygo 0.45.0-dev-cf0b94cb`. Stage 3 builds and runs hello world
-for linux and for wasip1.
+At `f1dd3589` all three stages report `0.45.0-dev-f1dd3589`, and stages 2 and
+3 end with `built with tinygo 0.45.0-dev-f1dd3589`. Stage 3 runs hello world
+for linux. The wasip1 hello world was only checked at `cf0b94cb`.
+
+The stage 2 and stage 3 builds took longer at `f1dd3589`. The cause is not
+known.
 
 ## Build setup
 
+- A new worktree needs its submodules. The run at `f1dd3589` used
+  `lib/bdwgc`, `lib/musl`, `lib/wasi-libc` and `src/net`.
 - Stages 2 and 3 use `-libc=glibc`. The system `libLLVM.so` and `libclang.so`
   link to glibc, so tinygo cannot link them into a musl binary. With glibc,
   tinygo also uses the system headers in `/usr/include`, where Arch puts the
   LLVM headers.
 - tinygo does not link the C++ runtime for cgo packages that contain C++, as
   `go build` does. `CGO_LDFLAGS="-lstdc++ -l:libgcc_s.so.1"` adds it. This
-  needs `CGO_LDFLAGS` support (#6279). Arch has no `libgcc_s.so` link, only
-  `libgcc_s.so.1`.
+  needs the `CGO_LDFLAGS` commit on this branch. Arch has no `libgcc_s.so`
+  link, only `libgcc_s.so.1`.
 - Stage 1 uses `go build -a`. Go does not see changes to the system LLVM
   headers, so after an LLVM upgrade a cached go-llvm reports the old version
   and tinygo panics at startup with `incorrect build`.
@@ -62,8 +67,11 @@ for linux and for wasip1.
 
 ## Stage 2 and stage 3 differ
 
-The two binaries are 8 bytes apart in `.data` and also differ in
-`.debug_str` and `.debug_pubnames`. Two causes are known:
+At `cf0b94cb` the two binaries were 8 bytes apart. At `f1dd3589` they are
+1,168 bytes apart, and the sizes of `.strtab` (+1,146 bytes), `.debug_str`
+(+6) and `.debug_pubnames` (+9) differ. With the `.llvm.NNN` suffixes removed,
+the 70,946 symbol names are the same in both stages, so the `.strtab` change
+comes from the 1,190 ThinLTO suffixes. Two causes are known:
 
 - Each build puts the cgo snippet files in a new temporary directory, such as
   `/tmp/tinygo1513398767`, and that path ends up in the binary.
@@ -84,11 +92,15 @@ and stage 2 then differs from stage 3 in its version string too.
 | main: report the tinygo that built tinygo in tinygo version | no PR |
 | compileopts: add a GNU build ID to linux binaries | no PR |
 | cgo: pass large libclang structs through pointers | no PR, works around #4489 |
-| hash/maphash: add a TinyGo version of the package | #6336 |
+| hash/maphash: add a TinyGo version of the package | #6336, closed |
 | runtime: make comparablehash use the seed for a value with no bytes | no PR |
 | compileopts: use an 8 MB goroutine stack on linux | no PR |
-| loader: support CGO_LDFLAGS | #6279 |
+| loader: support CGO_LDFLAGS | #6279, closed after review, needs rework |
 | tools/selfhost: add the stage build script and notes | branch only |
+| cgo: link static inline and attributed static functions on macOS | #6299, closed, on davecheney/tinygo dev |
+| tools/selfhost: add a macOS stage build script | branch only |
+| os: start processes on darwin with posix_spawn | no PR, linux version is #6301 |
+| cgo: accept attributes on structs | #6416, closed, on davecheney/tinygo dev |
 
 Why each change is needed:
 
