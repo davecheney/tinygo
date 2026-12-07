@@ -8,7 +8,6 @@ const registerBase = 0x40000000
 const registerEnd = 0x40100000
 const bitbandBase = 0x42000000
 
-//go:inline
 func bitbandAddress(reg uintptr, bit uint8) uintptr {
 	if uintptr(bit) > 32 {
 		panic("invalid bit position")
@@ -28,8 +27,6 @@ type BitRegister struct {
 // Get returns the of the mapped register bit. It is the volatile equivalent of:
 //
 //	*r.Reg
-//
-//go:inline
 func (r *BitRegister) Get() bool {
 	return LoadUint32(&r.Reg) != 0
 }
@@ -37,8 +34,6 @@ func (r *BitRegister) Get() bool {
 // Set sets the mapped register bit. It is the volatile equivalent of:
 //
 //	*r.Reg = 1
-//
-//go:inline
 func (r *BitRegister) Set(v bool) {
 	var i uint32
 	if v {
@@ -50,8 +45,6 @@ func (r *BitRegister) Set(v bool) {
 // Bit maps bit N of register R to the corresponding bitband address. Bit panics
 // if R is not an AIPS or GPIO register or if N is out of range (greater than
 // the number of bits in a register minus one).
-//
-//go:inline
 func (r *Register8) Bit(bit uint8) *BitRegister {
 	ptr := bitbandAddress(uintptr(unsafe.Pointer(&r.Reg)), bit)
 	return (*BitRegister)(unsafe.Pointer(ptr))
@@ -60,8 +53,6 @@ func (r *Register8) Bit(bit uint8) *BitRegister {
 // Bit maps bit N of register R to the corresponding bitband address. Bit panics
 // if R is not an AIPS or GPIO register or if N is out of range (greater than
 // the number of bits in a register minus one).
-//
-//go:inline
 func (r *Register16) Bit(bit uint8) *BitRegister {
 	ptr := bitbandAddress(uintptr(unsafe.Pointer(&r.Reg)), bit)
 	return (*BitRegister)(unsafe.Pointer(ptr))
@@ -70,8 +61,6 @@ func (r *Register16) Bit(bit uint8) *BitRegister {
 // Bit maps bit N of register R to the corresponding bitband address. Bit panics
 // if R is not an AIPS or GPIO register or if N is out of range (greater than
 // the number of bits in a register minus one).
-//
-//go:inline
 func (r *Register32) Bit(bit uint8) *BitRegister {
 	ptr := bitbandAddress(uintptr(unsafe.Pointer(&r.Reg)), bit)
 	return (*BitRegister)(unsafe.Pointer(ptr))
