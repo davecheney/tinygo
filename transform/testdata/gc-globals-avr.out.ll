@@ -13,16 +13,16 @@ entry:
 
 define ptr @runtime.gcGlobalRoot(i16 %0) addrspace(1) {
 entry:
-  %1 = getelementptr inbounds [4 x { ptr, i16 }], ptr @runtime.gcGlobalRoots, i32 0, i16 %0
-  %2 = getelementptr inbounds nuw { ptr, i16 }, ptr %1, i32 0, i32 0
+  %1 = getelementptr inbounds [4 x i8], ptr @runtime.gcGlobalRoots, i16 %0
+  %2 = getelementptr inbounds nuw i8, ptr %1, i16 0
   %3 = load ptr, ptr %2, align 1
   ret ptr %3
 }
 
 define i16 @runtime.gcGlobalRootSize(i16 %0) addrspace(1) {
 entry:
-  %1 = getelementptr inbounds [4 x { ptr, i16 }], ptr @runtime.gcGlobalRoots, i32 0, i16 %0
-  %2 = getelementptr inbounds nuw { ptr, i16 }, ptr %1, i32 0, i32 1
+  %1 = getelementptr inbounds [4 x i8], ptr @runtime.gcGlobalRoots, i16 %0
+  %2 = getelementptr inbounds nuw i8, ptr %1, i16 2
   %3 = load i16, ptr %2, align 1
   ret i16 %3
 }
