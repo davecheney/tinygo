@@ -3,10 +3,6 @@ source_filename = "clearloop.go"
 target datalayout = "e-m:e-p:32:32-p10:8:8-p20:8:8-i64:64-i128:128-n32:64-S128-ni:1:10:20"
 target triple = "wasm32-unknown-wasip1"
 
-%main.pair = type { i32, %runtime._string, %runtime._interface }
-%runtime._string = type { ptr, i32 }
-%runtime._interface = type { ptr, ptr }
-
 @main.global = hidden global { ptr, i32, i32 } zeroinitializer, align 4
 
 declare void @runtime.trackPointer(ptr readonly captures(none), ptr, ptr) #0
@@ -59,7 +55,7 @@ unwind.return:                                    ; preds = %gep.throw
 
 declare void @runtime.nilPanic(ptr) #2
 
-; Function Attrs: nocallback nofree nounwind willreturn memory(argmem: write)
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: write)
 declare void @llvm.memset.p0.i32(ptr writeonly captures(none), i8, i32, i1 immarg) #3
 
 ; Function Attrs: nounwind
@@ -314,7 +310,7 @@ rangeindex.body:                                  ; preds = %rangeindex.loop
   br i1 false, label %lookup.throw, label %lookup.next
 
 lookup.next:                                      ; preds = %rangeindex.body
-  %3 = getelementptr inbounds i32, ptr %s.data, i32 %1
+  %3 = getelementptr inbounds [4 x i8], ptr %s.data, i32 %1
   store i32 1, ptr %3, align 4
   br label %rangeindex.loop
 
@@ -345,7 +341,7 @@ rangeindex.body:                                  ; preds = %rangeindex.loop
   br i1 false, label %lookup.throw, label %lookup.next
 
 lookup.next:                                      ; preds = %rangeindex.body
-  %3 = getelementptr inbounds i32, ptr %s.data, i32 %1
+  %3 = getelementptr inbounds [4 x i8], ptr %s.data, i32 %1
   store i32 0, ptr %3, align 4
   %4 = icmp eq i32 %t.len, 0
   br i1 %4, label %lookup.throw, label %lookup.next3
@@ -398,7 +394,7 @@ rangeindex.body:                                  ; preds = %rangeindex.loop
 
 lookup.next:                                      ; preds = %rangeindex.body
   %indexaddr.ptr = extractvalue { ptr, i32, i32 } %5, 0
-  %7 = getelementptr inbounds i32, ptr %indexaddr.ptr, i32 %3
+  %7 = getelementptr inbounds [4 x i8], ptr %indexaddr.ptr, i32 %3
   store i32 0, ptr %7, align 4
   br label %rangeindex.loop
 
@@ -446,7 +442,7 @@ gep.next1:                                        ; preds = %rangeindex.body
   br i1 %.not, label %lookup.next, label %lookup.throw
 
 lookup.next:                                      ; preds = %gep.next1
-  %5 = getelementptr inbounds float, ptr %.unpack6, i32 %2
+  %5 = getelementptr inbounds [4 x i8], ptr %.unpack6, i32 %2
   store float 0.000000e+00, ptr %5, align 4
   br label %rangeindex.loop
 
@@ -481,7 +477,7 @@ rangeindex.body:                                  ; preds = %rangeindex.loop
   br i1 false, label %lookup.throw, label %lookup.next
 
 lookup.next:                                      ; preds = %rangeindex.body
-  %4 = getelementptr inbounds i32, ptr %s.data, i32 %2
+  %4 = getelementptr inbounds [4 x i8], ptr %s.data, i32 %2
   store i32 0, ptr %4, align 4
   br label %rangeindex.loop
 
@@ -510,7 +506,7 @@ for.body:                                         ; preds = %for.loop
   br i1 %.not, label %lookup.next, label %lookup.throw
 
 lookup.next:                                      ; preds = %for.body
-  %2 = getelementptr inbounds i32, ptr %s.data, i32 %0
+  %2 = getelementptr inbounds [4 x i8], ptr %s.data, i32 %0
   store i32 0, ptr %2, align 4
   %3 = add i32 %0, 2
   br label %for.loop
@@ -583,7 +579,7 @@ rangeindex.body:                                  ; preds = %rangeindex.loop
   br i1 false, label %lookup.throw, label %lookup.next
 
 lookup.next:                                      ; preds = %rangeindex.body
-  %3 = getelementptr inbounds %main.pair, ptr %s.data, i32 %1
+  %3 = getelementptr inbounds [20 x i8], ptr %s.data, i32 %1
   store i32 0, ptr %3, align 4
   %.repack11 = getelementptr inbounds nuw i8, ptr %3, i32 4
   store ptr %.unpack2.unpack, ptr %.repack11, align 4
@@ -658,7 +654,7 @@ deref.next2:                                      ; preds = %rangeindex.body
   br i1 %.not, label %lookup.next, label %lookup.throw
 
 lookup.next:                                      ; preds = %deref.next2
-  %5 = getelementptr inbounds i32, ptr %.unpack16, i32 %3
+  %5 = getelementptr inbounds [4 x i8], ptr %.unpack16, i32 %3
   store i32 0, ptr %5, align 4
   br label %rangeindex.loop
 
@@ -680,6 +676,6 @@ lookup.throw:                                     ; preds = %deref.next2
 attributes #0 = { "target-features"="+bulk-memory,+bulk-memory-opt,+call-indirect-overlong,+mutable-globals,+nontrapping-fptoint,+sign-ext,-multivalue,-reference-types" }
 attributes #1 = { nounwind "target-features"="+bulk-memory,+bulk-memory-opt,+call-indirect-overlong,+mutable-globals,+nontrapping-fptoint,+sign-ext,-multivalue,-reference-types" }
 attributes #2 = { "target-features"="+bulk-memory,+bulk-memory-opt,+call-indirect-overlong,+mutable-globals,+nontrapping-fptoint,+sign-ext,-multivalue,-reference-types" "tinygo-noheap" }
-attributes #3 = { nocallback nofree nounwind willreturn memory(argmem: write) }
+attributes #3 = { nocallback nofree nosync nounwind willreturn memory(argmem: write) }
 attributes #4 = { allockind("alloc,zeroed") allocsize(0) "alloc-family"="runtime.alloc" "target-features"="+bulk-memory,+bulk-memory-opt,+call-indirect-overlong,+mutable-globals,+nontrapping-fptoint,+sign-ext,-multivalue,-reference-types" }
 attributes #5 = { nounwind }
