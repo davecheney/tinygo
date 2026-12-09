@@ -88,18 +88,15 @@ and stage 2 then differs from stage 3 in its version string too.
 
 | Commit | Upstream |
 |--------|----------|
-| builder: skip the toolchain version check in a tinygo-built tinygo | no PR |
-| main: report the tinygo that built tinygo in tinygo version | no PR |
-| compileopts: add a GNU build ID to linux binaries | no PR |
 | cgo: pass large libclang structs through pointers | no PR, works around #4489 |
 | hash/maphash: add a TinyGo version of the package | #6336, closed |
 | runtime: make comparablehash use the seed for a value with no bytes | no PR |
 | compileopts: use an 8 MB goroutine stack on linux | no PR |
+| loader: apply CGO_* flags only to program packages | pushed as davecheney/tinygo cgo-flags-stdlib, fixes #6316 |
 | loader: support CGO_LDFLAGS | #6279, closed after review, needs rework |
 | tools/selfhost: add the stage build script and notes | branch only |
 | cgo: link static inline and attributed static functions on macOS | #6299, closed, on davecheney/tinygo dev |
 | tools/selfhost: add a macOS stage build script | branch only |
-| os: start processes on darwin with posix_spawn | no PR, linux version is #6301 |
 | cgo: accept attributes on structs | #6416, closed, on davecheney/tinygo dev |
 
 Why each change is needed:
