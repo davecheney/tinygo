@@ -94,8 +94,8 @@ func handleInterrupt() {
 	// interrupt types.
 	writeINTCLEAR(active)
 
-	for i := firstCPUInt; i <= lastCPUInt; i++ {
-		if active&(1<<uint(i)) != 0 {
+	for i := uintptr(firstCPUInt); i <= lastCPUInt; i++ {
+		if active&(1<<i) != 0 {
 			// callHandlers requires a compile-time constant, so we
 			// dispatch through a switch.
 			callHandler(i)

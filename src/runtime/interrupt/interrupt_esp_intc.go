@@ -56,7 +56,7 @@ const (
 	IRQNUM_31
 )
 
-func callHandler(n int) {
+func callHandler(n uintptr) {
 	switch n {
 	case IRQNUM_1:
 		callHandlers(IRQNUM_1)

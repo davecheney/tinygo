@@ -101,7 +101,7 @@ const (
 	disableThreshold = 0
 )
 
-func callHandler(n int) {
+func callHandler(n uintptr) {
 	switch n {
 	case IRQNUM_1:
 		callHandlers(IRQNUM_1)
@@ -172,7 +172,7 @@ func callHandler(n int) {
 func handleInterrupt() {
 	mcause := riscv.MCAUSE.Get()
 	exception := mcause&(1<<31) == 0
-	interruptNumber := uint32(mcause & 0x1f)
+	interruptNumber := mcause & 0x1f
 
 	if !exception && interruptNumber > 0 {
 		// Save MSTATUS & MEPC, which could be overwritten by another CPU interrupt.
@@ -200,7 +200,7 @@ func handleInterrupt() {
 		riscv.MSTATUS.SetBits(riscv.MSTATUS_MIE)
 
 		// Call registered interrupt handler(s).
-		callHandler(int(interruptNumber))
+		callHandler(interruptNumber)
 
 		// Signal to sleepTicks that an interrupt has occurred.
 		signalInterrupt()

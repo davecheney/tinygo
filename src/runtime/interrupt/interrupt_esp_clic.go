@@ -187,7 +187,7 @@ const (
 	disableThreshold = 0
 )
 
-func callHandler(n int) {
+func callHandler(n uintptr) {
 	switch n {
 	case IRQNUM_1:
 		callHandlers(IRQNUM_1)
@@ -315,7 +315,7 @@ func handleInterrupt() {
 		// Call registered interrupt handler(s).
 		core := currentCPU() & 1
 		interruptDepth[core]++
-		callHandler(int(interruptNumber))
+		callHandler(interruptNumber)
 		interruptDepth[core]--
 
 		// Signal to sleepTicks that an interrupt has occurred.
