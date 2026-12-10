@@ -20,7 +20,7 @@ go build -a -tags "$tags" -o build/stage1/tinygo .
 export CGO_LDFLAGS="-lstdc++ -l:libgcc_s.so.1"
 for stage in 2 3; do
 	prev=$((stage - 1))
-	time "build/stage$prev/tinygo" build -opt="$OPT" -libc=glibc -tags "$tags" -o "build/stage$stage/tinygo" .
+	time "build/stage$prev/tinygo" build -opt="$OPT" -libc=glibc -stack-size=1MB -tags "$tags" -o "build/stage$stage/tinygo" .
 done
 
 for stage in 1 2 3; do

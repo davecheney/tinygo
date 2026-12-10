@@ -41,7 +41,7 @@ export CGO_CXXFLAGS="-I$llvm/include/c++/v1 -idirafter $sdk/usr/include"
 export CGO_LDFLAGS="-L$sdk/usr/lib -L$llvm/lib/c++ -lc++ -lc++abi"
 for stage in 2 3; do
 	prev=$((stage - 1))
-	time "build/stage$prev/tinygo" build -opt="$OPT" -tags "$tags" -o "build/stage$stage/tinygo" .
+	time "build/stage$prev/tinygo" build -opt="$OPT" -stack-size=1MB -tags "$tags" -o "build/stage$stage/tinygo" .
 done
 unset GOFLAGS CGO_CXXFLAGS CGO_LDFLAGS
 
