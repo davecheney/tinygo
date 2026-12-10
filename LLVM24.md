@@ -14,6 +14,7 @@ The branch is `origin/dev` plus these commits, oldest first:
 | all: add LLVM 24 support | not sent upstream yet | Build tags, `cgo/libclang_config_llvm24.go`, go.mod replace. |
 | builder: ignore -Wunsequenced-volatile in libc | not sent upstream yet | Clang 24 warning in musl and picolibc. Also valid with LLVM 22 and 23. |
 | (this file) | never sent upstream | |
+| make: build a static TinyGo with LLVM 24 | not sent upstream yet | Turns off ClangIR, which LLVM 24 turns on by default and which needs MLIR. Links the new `clangScalableStaticAnalysis*` libraries. Also valid with LLVM 22 and 23. |
 
 These PRs are merged: #6353, #6354, #6355 and #6356. When a PR merges, rebase
 on `origin/dev`. Git drops the merged commit. If `origin/dev` changed the same
