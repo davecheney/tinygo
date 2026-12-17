@@ -61,3 +61,5 @@ tool (
 	go.bytecodealliance.org/cmd/wit-bindgen-go
 	golang.org/x/tools/cmd/deadcode
 )
+
+ignore ./src
