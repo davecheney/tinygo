@@ -716,7 +716,7 @@ func hashmapMakeReflect(keySize, valueSize, sizeHint uintptr, typeInfo, keyType 
 }
 
 // rawToInterface reconstructs an interface{} from raw bytes at ptr.
-func rawToInterface(t *reflectlite.RawType, ptr unsafe.Pointer) interface{} {
+func rawToInterface(t *reflectlite.RawType, ptr unsafe.Pointer) any {
 	var val unsafe.Pointer
 	if t.Size() <= unsafe.Sizeof(uintptr(0)) {
 		val = reflectliteLoadInlineValue(ptr, t)
@@ -724,7 +724,7 @@ func rawToInterface(t *reflectlite.RawType, ptr unsafe.Pointer) interface{} {
 		val = ptr
 	}
 	i := composeInterface(unsafe.Pointer(t), val)
-	return *(*interface{})(unsafe.Pointer(&i))
+	return *(*any)(unsafe.Pointer(&i))
 }
 
 //go:linkname reflectliteLoadInlineValue internal/reflectlite.loadInlineValue
@@ -779,7 +779,7 @@ func hashmapStringDelete(m *hashmap, key string) {
 // The hash function needs it as it also needs to hash unexported struct fields.
 //
 //go:linkname valueInterfaceUnsafe internal/reflectlite.valueInterfaceUnsafe
-func valueInterfaceUnsafe(v reflectlite.Value) interface{}
+func valueInterfaceUnsafe(v reflectlite.Value) any
 
 func hashmapNopHash(ptr unsafe.Pointer, size uintptr, seed uintptr) uint32 {
 	return 0
@@ -811,7 +811,7 @@ func hashmapFloat64Hash(ptr unsafe.Pointer, size uintptr, seed uintptr) uint32 {
 	return hash32(unsafe.Pointer(&f), 8, seed)
 }
 
-func hashmapInterfaceHash(itf interface{}, seed uintptr) uint32 {
+func hashmapInterfaceHash(itf any, seed uintptr) uint32 {
 	x := reflectlite.ValueOf(itf)
 	if x.RawType() == nil {
 		return 0 // nil interface
@@ -877,10 +877,10 @@ func panicUnhashable(t *reflectlite.RawType) {
 }
 
 func hashmapInterfacePtrHash(iptr unsafe.Pointer, size uintptr, seed uintptr) uint32 {
-	_i := *(*interface{})(iptr)
+	_i := *(*any)(iptr)
 	return hashmapInterfaceHash(_i, seed)
 }
 
 func hashmapInterfaceEqual(x, y unsafe.Pointer, n uintptr) bool {
-	return *(*interface{})(x) == *(*interface{})(y)
+	return *(*any)(x) == *(*any)(y)
 }

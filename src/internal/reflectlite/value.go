@@ -85,15 +85,15 @@ func Indirect(v Value) Value {
 }
 
 //go:linkname composeInterface runtime.composeInterface
-func composeInterface(unsafe.Pointer, unsafe.Pointer) interface{}
+func composeInterface(unsafe.Pointer, unsafe.Pointer) any
 
 //go:linkname decomposeInterface runtime.decomposeInterface
-func decomposeInterface(i interface{}) (unsafe.Pointer, unsafe.Pointer)
+func decomposeInterface(i any) (unsafe.Pointer, unsafe.Pointer)
 
 //go:linkname runtimeKeepAlive runtime.KeepAlive
-func runtimeKeepAlive(x interface{})
+func runtimeKeepAlive(x any)
 
-func ValueOf(i interface{}) Value {
+func ValueOf(i any) Value {
 	typecode, value := decomposeInterface(i)
 	return Value{
 		typecode: (*RawType)(typecode),
@@ -111,7 +111,7 @@ func (v Value) InterfaceData() [2]uintptr {
 	return *abi.Escape((*[2]uintptr)(v.value))
 }
 
-func (v Value) Interface() interface{} {
+func (v Value) Interface() any {
 	if !v.isExported() {
 		panic("reflect.Value.Interface: cannot return value obtained from unexported field or method")
 	}
@@ -177,14 +177,14 @@ func TypeAssert[T any](v Value) (T, bool) {
 }
 
 // valueInterfaceUnsafe is used by the runtime to hash map keys.
-func valueInterfaceUnsafe(v Value) interface{} {
+func valueInterfaceUnsafe(v Value) any {
 	if v.typecode.Kind() == Interface {
 		// The value itself is an interface. This can happen when getting the
 		// value of a struct field of interface type, like this:
 		//     type T struct {
 		//         X interface{}
 		//     }
-		return *(*interface{})(v.value)
+		return *(*any)(v.value)
 	}
 	if v.isIndirect() && v.typecode.Size() <= unsafe.Sizeof(uintptr(0)) {
 		// Value was indirect but must be put back directly in the interface
@@ -273,7 +273,7 @@ func (v Value) IsNil() bool {
 		slice := (*sliceHeader)(v.value)
 		return slice.data == nil
 	case Interface:
-		val := *(*interface{})(v.value)
+		val := *(*any)(v.value)
 		return val == nil
 	default:
 		panic(&ValueError{Method: "IsNil", Kind: v.Kind()})
@@ -915,7 +915,7 @@ func (v Value) Elem() Value {
 			flags:    flags,
 		}
 	case Interface:
-		typecode, value := decomposeInterface(*(*interface{})(v.value))
+		typecode, value := decomposeInterface(*(*any)(v.value))
 		return Value{
 			typecode: (*RawType)(typecode),
 			value:    value,
@@ -1612,9 +1612,9 @@ func convertOp(src Value, typ Type) (Value, bool) {
 	}
 
 	if rtype := typ.(*RawType); rtype.Kind() == Interface && src.typecode.Implements(rtype) {
-		var iface interface{}
+		var iface any
 		if src.Kind() == Interface {
-			iface = *(*interface{})(src.value)
+			iface = *(*any)(src.value)
 		} else {
 			value := cvtDirect(src, src.typecode)
 			iface = composeInterface(unsafe.Pointer(src.typecode), value.value)
@@ -2897,7 +2897,7 @@ func (v Value) TrySend(x Value) bool {
 
 func (v Value) send(x Value, nonBlocking bool, method string) bool {
 	v.sendCheck(x, method)
-	var iface interface{}
+	var iface any
 	value := chanSendValue(&x, v.typecode.elem(), &iface)
 	if chanTrySend(v.pointer(), value) {
 		return true
@@ -2914,7 +2914,7 @@ func (v Value) send(x Value, nonBlocking bool, method string) bool {
 //
 //go:noinline
 func (v Value) sendBlocking(x Value) {
-	var iface interface{}
+	var iface any
 	value := chanSendValue(&x, v.typecode.elem(), &iface)
 	var op channelOp
 	chanSend(v.pointer(), value, &op)
@@ -3010,7 +3010,7 @@ func Select(cases []SelectCase) (chosen int, recv Value, recvOK bool) {
 			c.Chan.sendCheck(c.Send, "reflect.Select")
 			states[i].ch = c.Chan.pointer()
 			send := c.Send
-			var iface interface{}
+			var iface any
 			states[i].value = chanSendValue(&send, c.Chan.typecode.elem(), &iface)
 		case SelectRecv:
 			if c.Send.IsValid() {
@@ -3116,7 +3116,7 @@ func (v *Value) inlineValuePointer() unsafe.Pointer {
 	return ptr
 }
 
-func chanSendValue(x *Value, elem *RawType, iface *interface{}) unsafe.Pointer {
+func chanSendValue(x *Value, elem *RawType, iface *any) unsafe.Pointer {
 	if elem.Kind() == Interface && x.Kind() != Interface {
 		value := x.value
 		if x.isIndirect() && x.typecode.Size() <= unsafe.Sizeof(uintptr(0)) {
