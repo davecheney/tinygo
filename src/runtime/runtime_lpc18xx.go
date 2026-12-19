@@ -31,9 +31,14 @@ func init() {
 	initStdio()
 }
 
-// configureClock runs the core from the IRC, whatever the bootloader left behind.
+// configureClock runs the core from PLL1 at 180 MHz, set up by the Tessel bootloader.
+// Above 110 MHz the core must first run at a middle frequency for 50 us, see UM10430 CGU chapter, PLL1 description.
 func configureClock() {
-	nxp.CGU.BASE_M3_CLK.Set(nxp.CGU_BASE_M3_CLK_CLK_SEL_IRC_DEFAULT<<nxp.CGU_BASE_M3_CLK_CLK_SEL_Pos | nxp.CGU_BASE_M3_CLK_AUTOBLOCK)
+	nxp.CGU.BASE_M3_CLK.Set(nxp.CGU_BASE_M3_CLK_CLK_SEL_IDIVA<<nxp.CGU_BASE_M3_CLK_CLK_SEL_Pos | nxp.CGU_BASE_M3_CLK_AUTOBLOCK)
+	for i := 0; i < 4500; i++ {
+		arm.Asm("nop")
+	}
+	nxp.CGU.BASE_M3_CLK.Set(nxp.CGU_BASE_M3_CLK_CLK_SEL_PLL1<<nxp.CGU_BASE_M3_CLK_CLK_SEL_Pos | nxp.CGU_BASE_M3_CLK_AUTOBLOCK)
 }
 
 func ticksToNanoseconds(value timeUnit) int64 {

@@ -11,9 +11,9 @@ import (
 const deviceName = nxp.Device
 
 // CPUFrequency returns the frequency of the ARM core clock.
-// The runtime runs the core from the 12 MHz IRC.
+// The runtime runs the core from PLL1, which the Tessel bootloader sets to 180 MHz.
 func CPUFrequency() uint32 {
-	return 12 * MHz
+	return 180 * MHz
 }
 
 const (
@@ -54,6 +54,18 @@ func (p Pin) pad() (pinPad, bool) {
 
 func (pad pinPad) sfs() *volatile.Register32 {
 	return (*volatile.Register32)(unsafe.Add(unsafe.Pointer(nxp.SCU), uintptr(pad.group)*0x80+uintptr(pad.index)*4))
+}
+
+// PortMaskSet returns the register and mask to set this pin high.
+func (p Pin) PortMaskSet() (*uint32, uint32) {
+	reg := (*volatile.Register32)(unsafe.Add(unsafe.Pointer(&nxp.GPIO_PORT.SET0), uintptr(p/32)*4))
+	return &reg.Reg, 1 << (p % 32)
+}
+
+// PortMaskClear returns the register and mask to set this pin low.
+func (p Pin) PortMaskClear() (*uint32, uint32) {
+	reg := (*volatile.Register32)(unsafe.Add(unsafe.Pointer(&nxp.GPIO_PORT.CLR0), uintptr(p/32)*4))
+	return &reg.Reg, 1 << (p % 32)
 }
 
 func (p Pin) dir() *volatile.Register32 {
