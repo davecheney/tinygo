@@ -6,6 +6,7 @@ import (
 	"device/arm"
 	"device/nxp"
 	"machine"
+	_ "machine/usb/cdc"
 	"runtime/volatile"
 )
 
@@ -20,10 +21,14 @@ func main() {
 
 	configureClock()
 	arm.SetupSystemTimer(machine.CPUFrequency() / 1000)
-	initStdio()
 
 	run()
 	exit(0)
+}
+
+func init() {
+	// InitSerial allocates for the USB stack, so it runs after the heap is initialized.
+	initStdio()
 }
 
 // configureClock runs the core from the IRC, whatever the bootloader left behind.

@@ -1,7 +1,9 @@
 {
 	"inherits": ["lpc18xx"],
 	"build-tags": ["tessel1"],
-	"serial": "uart",
+	"serial": "usb",
+	"serial-port": ["1d50:6097"],
+	"flash-1200-bps-reset": "true",
 	"linkerscript": "targets/tessel1.ld",
 	"flash-command": "dfu-util -d 1d50:6097 -a 0 -D {bin}"
 }

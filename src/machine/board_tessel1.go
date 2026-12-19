@@ -133,3 +133,14 @@ var I2C0 = &I2C{
 	scl:         pinPad{NoPin, 2, 4, 1},
 	sda:         pinPad{NoPin, 2, 3, 1},
 }
+
+// USB identifiers, the same as the Tessel firmware.
+const (
+	usb_STRING_PRODUCT      = "Tessel 1"
+	usb_STRING_MANUFACTURER = "Technical Machine"
+)
+
+var (
+	usb_VID uint16 = 0x1D50
+	usb_PID uint16 = 0x6097
+)
