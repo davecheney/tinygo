@@ -141,9 +141,9 @@ def main():
 
     port.write(b"setenv autostart yes && bootelf -s ${loadaddr}\r")
     # bootelf prints only on errors, for example "## No elf image".
-    read_until(port, b"\n", 5)
+    out = read_until(port, b"\n", 5).split(b"\n", 1)[1]
     time.sleep(1)
-    out = port.read(4096)
+    out += port.read(4096)
     port.close()
     if b"## " in out:
         sys.exit(f"uboot-flash: bootelf failed: {out!r}")
