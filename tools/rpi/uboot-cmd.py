@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""Reset the board with a break, wait for the U-Boot prompt, then run commands.
+
+Usage: uboot-cmd.py /dev/ttyACM0 'setenv bootdelay -1' saveenv
+"""
+
+import sys
+import time
+
+import serial
+
+PROMPT = b"U-Boot> "
+
+
+def read_prompt(port, timeout):
+    buf = b""
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        buf += port.read(4096)
+        if buf.endswith(PROMPT):
+            return buf
+    sys.exit(f"uboot-cmd: no U-Boot prompt, last output {buf[-200:]!r}")
+
+
+def main():
+    if len(sys.argv) < 2:
+        sys.exit(__doc__)
+    port = serial.Serial(sys.argv[1], 115200, timeout=0.05)
+    port.reset_input_buffer()
+    port.send_break(0.1)
+    read_prompt(port, 20)
+    for cmd in sys.argv[2:]:
+        port.write(cmd.encode() + b"\r")
+        print(read_prompt(port, 30).decode("latin-1").replace("\r", ""), end="")
+    print()
+
+
+if __name__ == "__main__":
+    main()
