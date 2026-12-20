@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Load an ELF file into a board that runs U-Boot with YMODEM, then run it.
 
-The board must have a USB serial adapter that resets the board when the host
-sends a break, and U-Boot must stop at its prompt (bootdelay=-1, no bootcmd).
+If U-Boot does not answer at its prompt, the uploader sends a break, so the
+board needs a USB serial adapter that resets it on a break. U-Boot must stop
+at its prompt after a reset (bootdelay=-1, no bootcmd).
 
 With --save NAME, or UBOOT_SAVE=NAME in the environment, the ELF file is also
 written to the first FAT partition of the SD card as NAME.
@@ -115,11 +116,17 @@ def main():
 
     port = serial.Serial(args.device, 115200, timeout=0.05)
     port.reset_input_buffer()
-    port.send_break(0.1)
+    # A program that returned leaves U-Boot at its prompt, so reset only if
+    # nothing answers.
+    port.write(b"\r")
     try:
-        read_until(port, PROMPT, 20)
-    except TimeoutError as e:
-        sys.exit(f"uboot-flash: no U-Boot prompt: {e}")
+        read_until(port, PROMPT, 0.5)
+    except TimeoutError:
+        port.send_break(0.1)
+        try:
+            read_until(port, PROMPT, 20)
+        except TimeoutError as e:
+            sys.exit(f"uboot-flash: no U-Boot prompt: {e}")
     time.sleep(0.2)
     port.reset_input_buffer()
 
