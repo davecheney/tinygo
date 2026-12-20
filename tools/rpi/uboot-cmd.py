@@ -12,13 +12,16 @@ import serial
 PROMPT = b"U-Boot> "
 
 
-def read_prompt(port, timeout):
+def read_prompt(port, timeout, stop_autoboot=False):
     buf = b""
     end = time.monotonic() + timeout
     while time.monotonic() < end:
         buf += port.read(4096)
         if buf.endswith(PROMPT):
             return buf
+        # Stops autoboot on a card with bootdelay=0.
+        if stop_autoboot and b"U-Boot 20" in buf:
+            port.write(b"\r")
     sys.exit(f"uboot-cmd: no U-Boot prompt, last output {buf[-200:]!r}")
 
 
@@ -28,7 +31,7 @@ def main():
     port = serial.Serial(sys.argv[1], 115200, timeout=0.05)
     port.reset_input_buffer()
     port.send_break(0.1)
-    read_prompt(port, 20)
+    read_prompt(port, 20, stop_autoboot=True)
     for cmd in sys.argv[2:]:
         port.write(cmd.encode() + b"\r")
         print(read_prompt(port, 30).decode("latin-1").replace("\r", ""), end="")
