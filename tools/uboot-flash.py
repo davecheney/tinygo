@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Write an ELF file to the SD card of a board that runs U-Boot, then boot it.
+"""Load an ELF file into a board that runs U-Boot with YMODEM, then run it.
 
 The board must have a USB serial adapter that resets the board when the host
-sends a break, and a U-Boot environment like this:
+sends a break, and U-Boot must stop at its prompt (bootdelay=-1, no bootcmd).
 
-    elffile=tinygo.elf
-    bootcmd=fatload mmc 0:1 ${loadaddr} ${elffile} && setenv autostart yes && bootelf -s ${loadaddr}
-    bootdelay=0
+With --save NAME, or UBOOT_SAVE=NAME in the environment, the ELF file is also
+written to the first FAT partition of the SD card as NAME.
 
-Usage: uboot-flash.py program.elf /dev/ttyACM0
+Usage: uboot-flash.py [--save NAME] program.elf /dev/ttyACM0
 """
 
+import argparse
 import os
 import subprocess
 import sys
@@ -106,46 +106,50 @@ def strip(elf):
 
 
 def main():
-    if len(sys.argv) != 3:
-        sys.exit(__doc__)
-    elf, device = sys.argv[1], sys.argv[2]
-    data = strip(elf)
+    ap = argparse.ArgumentParser(usage=__doc__)
+    ap.add_argument("--save", default=os.environ.get("UBOOT_SAVE"))
+    ap.add_argument("elf")
+    ap.add_argument("device")
+    args = ap.parse_args()
+    data = strip(args.elf)
 
-    port = serial.Serial(device, 115200, timeout=0.05)
+    port = serial.Serial(args.device, 115200, timeout=0.05)
     port.reset_input_buffer()
     port.send_break(0.1)
-    # bootdelay is 0, so send carriage returns until U-Boot stops autoboot.
-    buf = b""
-    end = time.monotonic() + 20
-    while PROMPT not in buf:
-        if time.monotonic() > end:
-            sys.exit(f"uboot-flash: no U-Boot prompt, last output {buf[-200:]!r}")
-        buf += port.read(4096)
-        if b"U-Boot 20" in buf:
-            port.write(b"\r")
+    try:
+        read_until(port, PROMPT, 20)
+    except TimeoutError as e:
+        sys.exit(f"uboot-flash: no U-Boot prompt: {e}")
     time.sleep(0.2)
     port.reset_input_buffer()
 
     port.write(b"loady ${loadaddr}\r")
-    ymodem_send(port, os.path.basename(elf), data)
+    ymodem_send(port, os.path.basename(args.elf), data)
     out = read_until(port, PROMPT, 10).decode("latin-1")
     if f"= {len(data)} Bytes" not in out:
         sys.exit(f"uboot-flash: loady failed: {out!r}")
 
-    out = command(port, "fatwrite mmc 0:1 ${loadaddr} ${elffile} ${filesize}")
-    if "bytes written" not in out:
-        sys.exit(f"uboot-flash: fatwrite failed: {out}")
-    command(port, "setenv verifyaddr 0x2000000")
-    out = command(port, "fatload mmc 0:1 ${verifyaddr} ${elffile} && cmp.b ${loadaddr} ${verifyaddr} ${filesize}")
-    if f"Total of {len(data)} byte(s) were the same" not in out:
-        sys.exit(f"uboot-flash: verify failed: {out}")
-    command(port, "setenv verifyaddr")
+    if args.save:
+        out = command(port, f"fatwrite mmc 0:1 ${{loadaddr}} {args.save} ${{filesize}}")
+        if "bytes written" not in out:
+            sys.exit(f"uboot-flash: fatwrite failed: {out}")
+        command(port, "setenv verifyaddr 0x2000000")
+        out = command(port, f"fatload mmc 0:1 ${{verifyaddr}} {args.save} && cmp.b ${{loadaddr}} ${{verifyaddr}} ${{filesize}}")
+        if f"Total of {len(data)} byte(s) were the same" not in out:
+            sys.exit(f"uboot-flash: verify failed: {out}")
+        command(port, "setenv verifyaddr")
 
-    port.write(b"run bootcmd\r")
-    read_until(port, b"bytes read in", 10)
+    port.write(b"setenv autostart yes && bootelf -s ${loadaddr}\r")
+    # bootelf prints only on errors, for example "## No elf image".
+    read_until(port, b"\n", 5)
+    time.sleep(1)
+    out = port.read(4096)
     port.close()
-    print(f"uboot-flash: wrote and started {len(data)} bytes")
-
+    if b"## " in out:
+        sys.exit(f"uboot-flash: bootelf failed: {out!r}")
+    saved = f", saved as {args.save}" if args.save else ""
+    print(f"uboot-flash: loaded and started {len(data)} bytes{saved}")
+    sys.stdout.write(out.decode("latin-1"))
 
 if __name__ == "__main__":
     main()
