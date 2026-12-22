@@ -9,6 +9,7 @@ package runtime
 // https://blog.feabhas.com/2013/02/developing-a-generic-hard-fault-handler-for-arm-cortex-m3cortex-m4/
 //
 //export HardFault_Handler
+//go:noheap
 func HardFault_Handler() {
 	// Obtain the stack pointer as it was on entry to the HardFault. It contains
 	// the registers that were pushed by the NVIC and that we can now read back

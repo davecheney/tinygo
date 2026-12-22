@@ -221,6 +221,7 @@ func (rtc *rtcType) disableInterruptMatch() {
 	}
 }
 
+//go:noheap
 func rtcHandleInterrupt(itr interrupt.Interrupt) {
 	// Always disable the alarm to clear the current IRQ.
 	// Even if it is a repeatable alarm, we don't want it to keep firing.

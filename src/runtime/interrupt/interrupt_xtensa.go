@@ -79,6 +79,7 @@ func In() bool {
 // registered Go handlers.
 //
 //export handleInterrupt
+//go:noheap
 func handleInterrupt() {
 	core := currentCPU() % maxCores
 	inInterrupt[core] = true

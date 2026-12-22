@@ -69,6 +69,7 @@ func initPLIC() {
 var handleInterruptASM [0]uintptr
 
 //export handleInterrupt
+//go:noheap
 func handleInterrupt() {
 	cause := riscv.MCAUSE.Get()
 	code := uint64(cause &^ (1 << 63))

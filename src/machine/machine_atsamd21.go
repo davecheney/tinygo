@@ -665,6 +665,8 @@ func (uart *UART) flush() {}
 
 // handleInterrupt should be called from the appropriate interrupt handler for
 // this UART instance.
+//
+//go:noheap
 func (uart *UART) handleInterrupt(interrupt.Interrupt) {
 	// should reset IRQ
 	uart.Receive(byte((uart.Bus.DATA.Get() & 0xFF)))

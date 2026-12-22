@@ -357,6 +357,7 @@ func py32ReadFIFO(ep uint32, data []byte) {
 	}
 }
 
+//go:noheap
 func handleUSBIRQ(interrupt.Interrupt) {
 	// Each interrupt byte is read-to-clear. Never read an individual flag via
 	// a generated accessor, or re-read INTR while dispatching this snapshot.

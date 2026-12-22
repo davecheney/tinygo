@@ -445,6 +445,8 @@ func setupPinInterrupt() error {
 // handleGPIOInterrupt is the GPIO pin change interrupt handler. It must be a
 // plain function (not a closure) because interrupt.New is a compiler intrinsic
 // that does not support closures.
+//
+//go:noheap
 func handleGPIOInterrupt(interrupt.Interrupt) {
 	// Read and immediately clear interrupt status bits.
 	// Clearing before processing is critical for edge-triggered CPU
@@ -635,6 +637,7 @@ func (uart *UART) configureInterrupt() {
 	uart.interrupt.Enable()
 }
 
+//go:noheap
 func (uart *UART) serveInterrupt(interrupt.Interrupt) {
 	// Check masked interrupt status.
 	interruptFlag := uart.Bus.INT_ST.Get()

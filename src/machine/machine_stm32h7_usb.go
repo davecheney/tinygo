@@ -498,6 +498,7 @@ func handleRxFIFO() {
 	}
 }
 
+//go:noheap
 func handleUSBIRQ(intr interrupt.Interrupt) {
 	status := usbOTG.GINTSTS.Get()
 

@@ -176,6 +176,7 @@ func (uart *UART) enableReceiver() {
 	uart.Bus.SetINT_ENA_RXFIFO_OVF(1)
 }
 
+//go:noheap
 func (uart *UART) serveInterrupt(interrupt.Interrupt) {
 	// get interrupt status
 	interruptFlag := uart.Bus.INT_ST.Get()

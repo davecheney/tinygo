@@ -19,6 +19,8 @@ const cpuInterruptFromUSB = 8
 // usbHandleInterrupt is the top-level interrupt handler passed to
 // interrupt.New. It must be a plain function (not a closure) because
 // interrupt.New is a compiler intrinsic that does not support closures.
+//
+//go:noheap
 func usbHandleInterrupt(interrupt.Interrupt) {
 	_USBCDC.handleInterrupt()
 }
@@ -45,6 +47,8 @@ func (usbdev *USB_DEVICE) configure(config UARTConfig) error {
 // peripheral raises an interrupt.  Disable INT_ENA to prevent the
 // level-triggered interrupt from re-asserting immediately (data may
 // still be in the FIFO).  Buffered() re-enables after draining.
+//
+//go:noheap
 func (usbdev *USB_DEVICE) handleInterrupt() {
 	usbdev.Bus.SetINT_ENA_SERIAL_OUT_RECV_PKT(0)
 	usbdev.Bus.SetINT_CLR_SERIAL_OUT_RECV_PKT(1)

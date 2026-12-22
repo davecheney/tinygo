@@ -22,6 +22,7 @@ func main() {
 }
 
 //export SysTick_Handler
+//go:noheap
 func timer_isr() {
 	select {
 	case timerCh <- struct{}{}:

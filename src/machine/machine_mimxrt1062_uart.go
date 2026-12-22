@@ -254,6 +254,7 @@ func (uart *UART) disableInterrupts(mask uint32) {
 	uart.Bus.CTRL.ClearBits(mask)
 }
 
+//go:noheap
 func (uart *UART) handleInterrupt(interrupt.Interrupt) {
 
 	stat := uart.getStatus()

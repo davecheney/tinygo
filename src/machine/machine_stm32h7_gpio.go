@@ -76,11 +76,22 @@ func (p Pin) registerInterrupt() interrupt.Interrupt {
 	return interrupt.Interrupt{}
 }
 
+//go:noheap
 func handlePinInterrupt0(interrupt.Interrupt) { handlePinInterrupt(0) }
+
+//go:noheap
 func handlePinInterrupt1(interrupt.Interrupt) { handlePinInterrupt(1) }
+
+//go:noheap
 func handlePinInterrupt2(interrupt.Interrupt) { handlePinInterrupt(2) }
+
+//go:noheap
 func handlePinInterrupt3(interrupt.Interrupt) { handlePinInterrupt(3) }
+
+//go:noheap
 func handlePinInterrupt4(interrupt.Interrupt) { handlePinInterrupt(4) }
+
+//go:noheap
 func handlePinInterrupt9_5(interrupt.Interrupt) {
 	handlePinInterrupt(5)
 	handlePinInterrupt(6)
@@ -88,6 +99,8 @@ func handlePinInterrupt9_5(interrupt.Interrupt) {
 	handlePinInterrupt(8)
 	handlePinInterrupt(9)
 }
+
+//go:noheap
 func handlePinInterrupt15_10(interrupt.Interrupt) {
 	handlePinInterrupt(10)
 	handlePinInterrupt(11)
@@ -97,6 +110,7 @@ func handlePinInterrupt15_10(interrupt.Interrupt) {
 	handlePinInterrupt(15)
 }
 
+//go:noheap
 func handlePinInterrupt(pin uint8) {
 	if stm32.EXTI.CPUPR1.HasBits(1 << pin) {
 		// Writing 1 to the pending register clears the

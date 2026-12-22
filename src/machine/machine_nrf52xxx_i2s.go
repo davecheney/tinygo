@@ -328,6 +328,7 @@ func (r *i2sRing) reset() {
 	r.curIsData, r.nextIsData = false, false
 }
 
+//go:noheap
 func (i2s *I2S) handleInterrupt() {
 	if i2s.Bus.EVENTS_TXPTRUPD.Get() != 0 {
 		i2s.Bus.EVENTS_TXPTRUPD.Set(0)

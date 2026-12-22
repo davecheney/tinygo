@@ -20,6 +20,7 @@ const (
 // See runtime_cortexm_hardfault.go
 //
 //export HardFault_Handler
+//go:noheap
 func HardFault_Handler() {
 	// Obtain the stack pointer as it was on entry to the HardFault. It contains
 	// the registers that were pushed by the NVIC and that we can now read back

@@ -162,6 +162,8 @@ func ticks() timeUnit {
 
 // Interrupt handler for the RTC.
 // It happens every two seconds, and while sleeping using the CMP interrupt.
+//
+//go:noheap
 func rtcInterrupt(interrupt.Interrupt) {
 	flags := avr.RTC.INTFLAGS.Get()
 	if flags&avr.RTC_INTFLAGS_OVF != 0 {

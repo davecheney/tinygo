@@ -183,6 +183,7 @@ func (dev *USBDevice) Detach() {
 	nxp.USB1.USBCMD.ClearBits(nxp.USB_USBCMD_RS)
 }
 
+//go:noheap
 func handleUSBIRQ(intr interrupt.Interrupt) {
 	status := nxp.USB1.USBSTS.Get()
 	nxp.USB1.USBSTS.Set(status)

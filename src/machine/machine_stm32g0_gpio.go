@@ -67,6 +67,7 @@ func (p Pin) SetInterrupt(change PinChange, callback func(Pin)) error {
 	return nil
 }
 
+//go:noheap
 func handlePinInterrupt(pin uint8) {
 	// STM32G0 has separate rising and falling pending registers
 	// Check both and clear the appropriate one

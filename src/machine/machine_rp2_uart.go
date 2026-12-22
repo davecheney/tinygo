@@ -219,6 +219,8 @@ func initUART(uart *UART) {
 
 // handleInterrupt should be called from the appropriate interrupt handler for
 // this UART instance.
+//
+//go:noheap
 func (uart *UART) handleInterrupt(interrupt.Interrupt) {
 	for !uart.Bus.UARTFR.HasBits(rp.UART0_UARTFR_RXFE) {
 		uart.Receive(byte((uart.Bus.UARTDR.Get() & 0xFF)))

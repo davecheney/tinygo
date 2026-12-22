@@ -535,14 +535,17 @@ func handlePCINTInterrupts(intr uint8, port *volatile.Register8) {
 	}
 }
 
+//go:noheap
 func handlePCINT0Interrupts(intr interrupt.Interrupt) {
 	handlePCINTInterrupts(0, avr.PINB)
 }
 
+//go:noheap
 func handlePCINT1Interrupts(intr interrupt.Interrupt) {
 	handlePCINTInterrupts(1, avr.PINC)
 }
 
+//go:noheap
 func handlePCINT2Interrupts(intr interrupt.Interrupt) {
 	handlePCINTInterrupts(2, avr.PIND)
 }

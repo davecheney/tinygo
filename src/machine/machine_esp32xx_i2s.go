@@ -342,6 +342,8 @@ func (r *i2sRing) reset() {
 
 // TX and RX share one edge-triggered CPU interrupt on C3 and C6. Loop until both
 // are clear, otherwise a late event keeps the line high and no new edge comes.
+//
+//go:noheap
 func (i2s *I2S) handleInterrupt() {
 	g := &i2sDMARegs
 	for {

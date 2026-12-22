@@ -203,6 +203,8 @@ func (c *Channel) refill() {
 
 // The RISC-V chips use an edge-triggered CPU interrupt, so loop until no
 // event is left or a late one is lost.
+//
+//go:noheap
 func handleInterrupt() {
 	for {
 		st := esp.RMT.INT_ST.Get()

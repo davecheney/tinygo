@@ -340,6 +340,8 @@ func (p Pin) Toggle() {
 // Unfortunately, all four high-speed GPIO ports (A-D) are connected to just a
 // single interrupt control line. Therefore, the interrupt status register (ISR)
 // must be checked in all four GPIO ports on every interrupt.
+//
+//go:noheap
 func (jt *pinJumpTable) dispatchInterrupt(interrupt.Interrupt) {
 	handle := func(gpio *nxp.GPIO_Type, port Pin) {
 		if status := gpio.ISR.Get() & gpio.IMR.Get(); status != 0 {

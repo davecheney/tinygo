@@ -174,6 +174,7 @@ func (uart *UART) configurePin(p Pin) {
 	configurePeripheralPin(p, uart.psel, 0)
 }
 
+//go:noheap
 func (uart *UART) handleRXI(interrupt.Interrupt) {
 	// Clear IR before reading so a byte arriving meanwhile raises a new interrupt.
 	uart.rxIELSR.ClearBits(renesas.ICU_IELSR_IR_Msk)
@@ -181,6 +182,7 @@ func (uart *UART) handleRXI(interrupt.Interrupt) {
 	uart.service()
 }
 
+//go:noheap
 func (uart *UART) handleERI(interrupt.Interrupt) {
 	uart.errIELSR.ClearBits(renesas.ICU_IELSR_IR_Msk)
 	uart.errIELSR.Get()

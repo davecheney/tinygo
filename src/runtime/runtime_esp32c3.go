@@ -114,6 +114,8 @@ func signalInterrupt() {
 var timerAlarmInterrupt interrupt.Interrupt
 
 // timerAlarmHandler clears the timer interrupt at the peripheral level.
+//
+//go:noheap
 func timerAlarmHandler(interrupt.Interrupt) {
 	esp.TIMG0.INT_CLR.Set(esp.TIMG_INT_CLR_T0)
 }

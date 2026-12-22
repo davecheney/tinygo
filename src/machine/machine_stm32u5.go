@@ -349,6 +349,7 @@ func (p Pin) registerInterrupt() interrupt.Interrupt {
 	return interrupt.Interrupt{}
 }
 
+//go:noheap
 func handlePinInterrupt(pin uint8) {
 	if stm32.EXTI.RPR1.HasBits(1<<pin) || stm32.EXTI.FPR1.HasBits(1<<pin) {
 		stm32.EXTI.RPR1.Set(1 << pin)

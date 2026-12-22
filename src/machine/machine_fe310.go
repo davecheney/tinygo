@@ -101,6 +101,7 @@ func (uart *UART) Configure(config UARTConfig) {
 	intr.Enable()
 }
 
+//go:noheap
 func (uart *UART) handleInterrupt(interrupt.Interrupt) {
 	rxdata := uart.Bus.RXDATA.Get()
 	c := byte(rxdata)

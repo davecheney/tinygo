@@ -189,6 +189,8 @@ const usbEvents = usbVBINT | usbRESM | usbDVST | usbCTRT | usbBEMP | usbBRDY
 
 // The ICU only raises the interrupt on a new edge of the USB signal. Handle
 // events until none are pending, then clear the flag and check again.
+//
+//go:noheap
 func handleUSBIRQ(interrupt.Interrupt) {
 	u := renesas.USBFS
 	for {

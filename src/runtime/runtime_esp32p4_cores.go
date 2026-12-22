@@ -19,6 +19,7 @@ func currentCPU() uint32 {
 
 var crossCoreInterrupt interrupt.Interrupt
 
+//go:noheap
 func crossCoreHandler(interrupt.Interrupt) {
 	core := currentCPU()
 

@@ -1150,6 +1150,7 @@ func (uart *UART) writeByte(c byte) error {
 
 func (uart *UART) flush() {}
 
+//go:noheap
 func (uart *UART) handleInterrupt(interrupt.Interrupt) {
 	// should reset IRQ
 	uart.Receive(byte((uart.Bus.DATA.Get() & 0xFF)))

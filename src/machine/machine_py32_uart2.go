@@ -22,6 +22,7 @@ func setupUSART2(uart *UART) {
 	uart.irq.Enable()
 }
 
+//go:noheap
 func handleUSART2Interrupt(interrupt.Interrupt) {
 	usart2RX.Receive(uint8(readUSARTData(usart2RX.Bus)))
 }

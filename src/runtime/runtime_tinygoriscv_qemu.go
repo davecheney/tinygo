@@ -75,6 +75,7 @@ func main() {
 var handleInterruptASM [0]uintptr
 
 //export handleInterrupt
+//go:noheap
 func handleInterrupt() {
 	cause := riscv.MCAUSE.Get()
 	code := uint(cause &^ (1 << 31))

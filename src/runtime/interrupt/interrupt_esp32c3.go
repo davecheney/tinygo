@@ -48,6 +48,7 @@ const (
 )
 
 //export handleInterrupt
+//go:noheap
 func handleInterrupt() {
 	mcause := riscv.MCAUSE.Get()
 	exception := mcause&(1<<31) == 0

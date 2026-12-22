@@ -174,6 +174,7 @@ func enableAltFuncClock(bus unsafe.Pointer) {
 	}
 }
 
+//go:noheap
 func handlePinInterrupt(pin uint8) {
 	if stm32.EXTI.PR1.HasBits(1 << pin) {
 		// Writing 1 to the pending register clears the

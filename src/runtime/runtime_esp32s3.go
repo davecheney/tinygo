@@ -168,6 +168,8 @@ var timerAlarmInterrupt interrupt.Interrupt
 
 // timerAlarmHandler clears the timer interrupt at the peripheral level
 // and disables INT_ENA to prevent level-triggered re-assertion.
+//
+//go:noheap
 func timerAlarmHandler(interrupt.Interrupt) {
 	esp.TIMG0.INT_ENA.ClearBits(esp.TIMG_INT_ENA_T0)
 	esp.TIMG0.INT_CLR.Set(esp.TIMG_INT_CLR_T0)

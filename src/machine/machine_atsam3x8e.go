@@ -282,6 +282,7 @@ func (uart *UART) flush() {
 	}
 }
 
+//go:noheap
 func (uart *UART) handleInterrupt(interrupt.Interrupt) {
 	if uart.Bus.SR.HasBits(sam.UART_SR_RXRDY) {
 		uart.Receive(byte(uart.Bus.RHR.Get()))

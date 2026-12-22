@@ -333,6 +333,8 @@ func (dev *USBDevice) Detach() {
 }
 
 // handleUSBIRQ is the OTG FS interrupt handler, dispatching on GINTSTS bits.
+//
+//go:noheap
 func handleUSBIRQ(intr interrupt.Interrupt) {
 	status := stm32.OTG_FS_GLOBAL.GINTSTS.Get() &
 		stm32.OTG_FS_GLOBAL.GINTMSK.Get()

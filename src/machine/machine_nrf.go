@@ -237,6 +237,7 @@ func (uart *UART) writeByte(c byte) error {
 
 func (uart *UART) flush() {}
 
+//go:noheap
 func (uart *UART) handleInterrupt(interrupt.Interrupt) {
 	if nrf.UART0.EVENTS_RXDRDY.Get() != 0 {
 		uart.Receive(byte(nrf.UART0.RXD.Get()))

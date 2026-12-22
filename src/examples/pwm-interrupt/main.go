@@ -17,6 +17,7 @@ var (
 	ch1    uint8
 )
 
+//go:noheap
 func handlePWM(interrupt.Interrupt) {
 	if machine.PWM0.IsIRQSet() {
 		machine.PWM0.ClearIRQ()

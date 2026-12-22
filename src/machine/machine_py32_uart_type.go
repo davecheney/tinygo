@@ -39,6 +39,7 @@ func (uart *UART) Configure(config UARTConfig) error {
 	return nil
 }
 
+//go:noheap
 func handleUART1Interrupt(interrupt.Interrupt) {
 	DefaultUART.Receive(uint8(DefaultUART.Bus.DR.Get()))
 }

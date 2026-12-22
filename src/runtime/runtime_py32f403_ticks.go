@@ -46,6 +46,7 @@ func waitForEvents() {
 	arm.WFE()
 }
 
+//go:noheap
 func py32HandleTimerOverflow(interrupt.Interrupt) {
 	if py32.TIM2.SR.HasBits(py32.TIM_SR_UIF) {
 		py32.TIM2.SR.Set(0)

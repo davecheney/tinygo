@@ -64,6 +64,7 @@ func (dev *USBDevice) Detach() {
 	rp.USB.SIE_CTRL.ClearBits(rp.USB_SIE_CTRL_PULLUP_EN)
 }
 
+//go:noheap
 func handleUSBIRQ(intr interrupt.Interrupt) {
 	status := rp.USB.INTS.Get()
 

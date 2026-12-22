@@ -250,6 +250,8 @@ func (p Pin) SetInterrupt(change PinChange, callback func(Pin)) error {
 
 // gpioHandleInterrupt finds the corresponding pin for the interrupt.
 // C SDK equivalent of gpio_irq_handler
+//
+//go:noheap
 func gpioHandleInterrupt(intr interrupt.Interrupt) {
 
 	core := CurrentCore()

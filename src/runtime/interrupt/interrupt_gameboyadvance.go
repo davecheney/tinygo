@@ -17,6 +17,7 @@ func (irq Interrupt) Enable() {
 var inInterrupt bool
 
 //export handleInterrupt
+//go:noheap
 func handleInterrupt() {
 	inInterrupt = true
 	flags := gba.INTERRUPT.IF.Get()

@@ -197,6 +197,7 @@ func checkCompletions() {
 	}
 }
 
+//go:noheap
 func handleUSBIRQ(interrupt.Interrupt) {
 	if nrf.USBD.EVENTS_SOF.Get() == 1 {
 		nrf.USBD.EVENTS_SOF.Set(0)

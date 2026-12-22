@@ -155,6 +155,7 @@ func timerSleep(count uint32) bool {
 	return false
 }
 
+//go:noheap
 func timerWake(interrupt.Interrupt) {
 	timerActive.Set(0)
 	nxp.LPTMR0.CSR.Set(nxp.LPTMR0.CSR.Get()&^nxp.LPTMR0_CSR_TEN | nxp.LPTMR0_CSR_TCF) // clear flag and disable

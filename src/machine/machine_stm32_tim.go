@@ -286,6 +286,7 @@ func (t *TIM) SetInverting(channel uint8, inverting bool) {
 	t.Device.CCER.ReplaceBits(val, stm32.TIM_CCER_CC1P_Msk, channel*4)
 }
 
+//go:noheap
 func (t *TIM) handleUPInterrupt(interrupt.Interrupt) {
 	if t.Device.SR.HasBits(stm32.TIM_SR_UIF) {
 		// clear the update flag
@@ -297,6 +298,7 @@ func (t *TIM) handleUPInterrupt(interrupt.Interrupt) {
 	}
 }
 
+//go:noheap
 func (t *TIM) handleOCInterrupt(interrupt.Interrupt) {
 	if t.Device.SR.HasBits(stm32.TIM_SR_CC1IF) {
 		if t.channelCallbacks[0] != nil {

@@ -74,6 +74,7 @@ func (uart *UART) Configure(config UARTConfig) {
 	uart.statusRegC.Set(avr.UCSR0C_UCSZ01 | avr.UCSR0C_UCSZ00)
 }
 
+//go:noheap
 func (uart *UART) handleInterrupt(intr interrupt.Interrupt) {
 	// Read register to clear it.
 	data := uart.dataReg.Get()

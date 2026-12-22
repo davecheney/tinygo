@@ -149,6 +149,7 @@ func timerSleep(cycles uint32) bool {
 	return false
 }
 
+//go:noheap
 func timerWake(interrupt.Interrupt) {
 	pitActive.Set(0)
 	// TFLGn[TIF] are set to 1 when a timeout occurs on the associated timer, and

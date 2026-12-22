@@ -91,6 +91,7 @@ func (uart *UART) flush() {
 	}
 }
 
+//go:noheap
 func (uart *UART) handleInterrupt(interrupt.Interrupt) {
 	uart.Bus.IIR.Get()
 	for uart.Bus.LSR.HasBits(nxp.USART_LSR_RDR) {

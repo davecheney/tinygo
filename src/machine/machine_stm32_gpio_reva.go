@@ -78,6 +78,7 @@ func (p Pin) SetInterrupt(change PinChange, callback func(Pin)) error {
 	return nil
 }
 
+//go:noheap
 func handlePinInterrupt(pin uint8) {
 	if stm32.EXTI.PR.HasBits(1 << pin) {
 		// Writing 1 to the pending register clears the

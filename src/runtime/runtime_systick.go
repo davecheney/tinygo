@@ -26,6 +26,7 @@ func initSysTick() {
 }
 
 //export SysTick_Handler
+//go:noheap
 func handleSysTick() {
 	sysTickCount.Set(sysTickCount.Get() + 1)
 }

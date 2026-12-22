@@ -233,6 +233,7 @@ func (dev *USBDevice) Detach() {
 	esp.USB_FS.DCTL.SetBits(esp.USB_DCTL_SFTDISCON)
 }
 
+//go:noheap
 func handleUSBIRQ(interrupt.Interrupt) {
 	status := esp.USB_FS.GINTSTS.Get() & esp.USB_FS.GINTMSK.Get()
 

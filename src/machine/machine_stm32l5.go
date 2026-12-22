@@ -314,6 +314,7 @@ func (p Pin) registerInterrupt() interrupt.Interrupt {
 	return interrupt.Interrupt{}
 }
 
+//go:noheap
 func handlePinInterrupt(pin uint8) {
 	// The pin abstraction doesn't differentiate pull-up
 	// events from pull-down events, so combine them to

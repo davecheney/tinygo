@@ -59,6 +59,7 @@ func waitForEvents() {
 }
 
 //export SysTick_Handler
+//go:noheap
 func handleSysTick() {
 	tickCounter.Set(tickCounter.Get() + 1)
 }
