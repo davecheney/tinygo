@@ -692,12 +692,17 @@ func Build(pkgName, outpath, tmpdir string, config *compileopts.Config) (*BuildR
 			// module on every call.
 			linker := llvm.NewLinker(mod)
 			defer linker.Dispose()
-			for _, pkgJob := range packageJobs {
-				pkgMod, err := ctx.ParseBitcodeFile(pkgJob.result)
+			pkgMods := make([]llvm.Module, len(packageJobs))
+			for i, pkgJob := range packageJobs {
+				pkgMod, err := ctx.ParseBitcodeFileLazy(pkgJob.result)
 				if err != nil {
 					return fmt.Errorf("failed to load bitcode file: %w", err)
 				}
-				err = linkPackageModule(linker, mod, pkgMod)
+				pkgMods[i] = pkgMod
+			}
+			discardUnusedSymbols(pkgMods, initFuncs)
+			for _, pkgMod := range pkgMods {
+				err := linkPackageModule(linker, mod, pkgMod)
 				if err != nil {
 					return fmt.Errorf("failed to link module: %w", err)
 				}
@@ -1433,6 +1438,38 @@ func createEmbedObjectFile(data, hexSum, sourceFile, sourceDir, tmpdir string, c
 		return "", err
 	}
 	return outfile.Name(), outfile.Close()
+}
+
+// discardUnusedSymbols gives linkonce_odr linkage to each hidden symbol that
+// only one package mentions. The linker copies it only if that package uses it.
+func discardUnusedSymbols(pkgMods []llvm.Module, initFuncs []string) {
+	mentions := make(map[string]int)
+	var candidates []llvm.Value
+	for i, pkgMod := range pkgMods {
+		keep := transform.UsesSymbolsByName(strings.TrimSuffix(initFuncs[i], ".init"))
+		add := func(value llvm.Value) {
+			switch value.Linkage() {
+			case llvm.InternalLinkage, llvm.PrivateLinkage, llvm.LinkOnceODRLinkage:
+				return
+			}
+			name := value.Name()
+			mentions[name]++
+			if !keep && name != initFuncs[i] && value.Visibility() == llvm.HiddenVisibility && !value.IsDeclaration() {
+				candidates = append(candidates, value)
+			}
+		}
+		for fn := range llvmutil.Functions(pkgMod) {
+			add(fn)
+		}
+		for global := range llvmutil.Globals(pkgMod) {
+			add(global)
+		}
+	}
+	for _, value := range candidates {
+		if mentions[value.Name()] == 1 {
+			value.SetLinkage(llvm.LinkOnceODRLinkage)
+		}
+	}
 }
 
 // linkPackageModule links pkgMod into mod.

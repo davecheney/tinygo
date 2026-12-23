@@ -426,6 +426,17 @@ func removeGlobalAllocPromotionMarker(mod llvm.Module) {
 	marker.EraseFromParentAsFunction()
 }
 
+// UsesSymbolsByName reports whether interp or a transform pass obtains symbols
+// of the package by name. The linker must not discard symbols of this package.
+func UsesSymbolsByName(pkgPath string) bool {
+	switch pkgPath {
+	case "runtime", "runtime/interrupt", "internal/task", "internal/reflectlite":
+		return true
+	default:
+		return false
+	}
+}
+
 // functionsUsedInTransform is a list of function symbols that may be used
 // during TinyGo optimization passes so they have to be marked as external
 // linkage until all TinyGo passes have finished.

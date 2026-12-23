@@ -78,3 +78,72 @@ func TestLinkPackageModule(t *testing.T) {
 		})
 	}
 }
+
+func TestDiscardUnusedSymbols(t *testing.T) {
+	ctx := llvm.NewContext()
+	defer ctx.Dispose()
+	pkgMods := []llvm.Module{
+		parseTestIR(t, ctx, `
+define hidden void @runtime.init() { ret void }
+define hidden void @runtime.unused() { ret void }
+define hidden void @lib.duplicate() { ret void }`),
+		parseTestIR(t, ctx, `
+@lib.usedVar = hidden global i32 1
+@lib.unusedVar = hidden global i32 1
+define hidden void @lib.init() { ret void }
+define hidden void @lib.Used() {
+  call void @lib.helper()
+  ret void
+}
+define hidden void @lib.helper() {
+  store i32 2, ptr @lib.usedVar
+  ret void
+}
+define hidden void @lib.unused() { ret void }
+define hidden void @lib.duplicate() { unreachable }
+define void @lib_exported() { ret void }`),
+		parseTestIR(t, ctx, `
+declare void @lib.Used()
+define hidden void @main.init() {
+  call void @lib.Used()
+  ret void
+}`),
+	}
+	mod := ctx.NewModule("main")
+	defer mod.Dispose()
+	linker := llvm.NewLinker(mod)
+	defer linker.Dispose()
+	discardUnusedSymbols(pkgMods, []string{"runtime.init", "lib.init", "main.init"})
+	for _, pkgMod := range pkgMods {
+		if err := linkPackageModule(linker, mod, pkgMod); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := llvm.VerifyModule(mod, llvm.ReturnStatusAction); err != nil {
+		t.Fatal(err)
+	}
+	for name, want := range map[string]bool{
+		"runtime.init":   true,
+		"runtime.unused": true,
+		"lib.init":       true,
+		"lib.Used":       true,
+		"lib.helper":     true,
+		"lib.unused":     false,
+		"lib.duplicate":  true,
+		"lib_exported":   true,
+		"main.init":      true,
+	} {
+		if got := !mod.NamedFunction(name).IsNil(); got != want {
+			t.Errorf("function %s in module: %v, want %v", name, got, want)
+		}
+	}
+	for name, want := range map[string]bool{"lib.usedVar": true, "lib.unusedVar": false} {
+		if got := !mod.NamedGlobal(name).IsNil(); got != want {
+			t.Errorf("global %s in module: %v, want %v", name, got, want)
+		}
+	}
+	// The definition from the first package has a return instruction.
+	if block := mod.NamedFunction("lib.duplicate").FirstBasicBlock(); block.LastInstruction().IsAReturnInst().IsNil() {
+		t.Error("the linker did not keep the first definition of lib.duplicate")
+	}
+}

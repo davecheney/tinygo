@@ -61,3 +61,5 @@ tool (
 	go.bytecodealliance.org/cmd/wit-bindgen-go
 	golang.org/x/tools/cmd/deadcode
 )
+
+replace tinygo.org/x/go-llvm => github.com/davecheney/go-llvm v0.0.0-20261223030309-7cccf872aaa4
