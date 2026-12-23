@@ -189,7 +189,7 @@ func main() {
 // ERROR: noruntime-reachable.go:118: //go:noruntime function main.unsupported remains reachable at runtime
 // ERROR: noruntime-reachable.go:121: //go:noruntime function main.genericRuntime[basic:int] remains reachable at runtime
 // ERROR: noruntime-reachable.go:126: //go:noruntime function (main.number).methodValue remains reachable at runtime
-// ERROR: noruntime-reachable.go:126:17: //go:noruntime function (main.number).methodValue is used at runtime by (main.number).methodValue$invoke
+// ERROR: noruntime-reachable.go:126: //go:noruntime function (main.number).methodValue is used at runtime by (main.number).methodValue$bound
 // ERROR: noruntime-reachable.go:131: //go:noruntime function (main.number).calc remains reachable at runtime
 // ERROR: noruntime-reachable.go:131:17: //go:noruntime function (main.number).calc is used at runtime by (main.number).calc$invoke
 // ERROR: noruntime-reachable.go:135: //go:noruntime function exported remains reachable at runtime
