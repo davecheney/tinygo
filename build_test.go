@@ -891,7 +891,7 @@ func runPlatTests(options compileopts.Options, tests []platTest, t *testing.T) {
 			case "chanrecover.go", "finalizerinvariants.go", "finalizerlarge.go", "interface.go", "interface-blank.go":
 				testOptions.Tags = append(append([]string(nil), options.Tags...), "runtime_asserts")
 			}
-			if testOptions.Target == "simavr" && (name == "math.go" || name == "string.go") {
+			if testOptions.Target == "simavr" && (name == "map.go" || name == "math.go" || name == "string.go") {
 				// These tests exceed simavr's default 384-byte goroutine stack.
 				testOptions.StackSize = 512
 			}
