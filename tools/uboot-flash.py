@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Load an ELF file into a board that runs U-Boot with YMODEM, then run it.
 
-If U-Boot does not answer at its prompt, the uploader sends a break, so the
-board needs a USB serial adapter that resets it on a break. U-Boot must stop
-at its prompt after a reset (bootdelay=-1, no bootcmd).
+If U-Boot does not answer at its prompt, the uploader asks the USB serial
+adapter to reset the board. It turns RTS off for a moment, for the Pico in
+tools/rpi/bridge, and sends a break, for adapters that reset on a break. With
+other adapters, power-cycle the board when asked. U-Boot must stop at its
+prompt after a reset (bootdelay=-1, no bootcmd).
 
 With --save NAME, or UBOOT_SAVE=NAME in the environment, the ELF file is also
 written to the first FAT partition of the SD card as NAME.
@@ -96,6 +98,16 @@ def command(port, cmd, timeout=10):
     return out.replace("\r", "")
 
 
+def reset(port):
+    port.rts = False
+    time.sleep(0.1)
+    port.rts = True
+    try:
+        port.send_break(0.1)
+    except OSError:
+        pass  # The adapter does not support a break.
+
+
 def strip(elf):
     fd, path = tempfile.mkstemp(suffix=".elf")
     os.close(fd)
@@ -122,9 +134,10 @@ def main():
     try:
         read_until(port, PROMPT, 0.5)
     except TimeoutError:
-        port.send_break(0.1)
+        reset(port)
+        print("uboot-flash: waiting for U-Boot, power-cycle the board if it has no reset wire", flush=True)
         try:
-            read_until(port, PROMPT, 20)
+            read_until(port, PROMPT, 60)
         except TimeoutError as e:
             sys.exit(f"uboot-flash: no U-Boot prompt: {e}")
     time.sleep(0.2)
