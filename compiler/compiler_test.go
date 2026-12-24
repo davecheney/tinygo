@@ -290,6 +290,38 @@ func TestCompiler(t *testing.T) {
 	}
 }
 
+// interp must evaluate the variable initializers of runtime and its
+// dependencies completely. Other packages can initialize variables at run time.
+func TestInitVarsNoRuntime(t *testing.T) {
+	for _, tc := range []struct {
+		pkg  string
+		want bool
+	}{
+		{"runtime", true},
+		{"machine", true},
+		{"internal/reflectlite", true},
+		{"reflect", false},
+		{"main", false},
+	} {
+		t.Run(tc.pkg, func(t *testing.T) {
+			options := &compileopts.Options{Target: "cortex-m-qemu"}
+			mod, errs := testCompileImportedPackage(t, options, "reflect-method-dce.go", strings.TrimPrefix(tc.pkg, "main"), false)
+			if len(errs) != 0 {
+				t.Fatal(errs)
+			}
+			defer mod.Dispose()
+			name := tc.pkg + ".init$vars"
+			fn := mod.NamedFunction(name)
+			if fn.IsNil() {
+				t.Fatalf("%s not found", name)
+			}
+			if got := !fn.GetStringAttributeAtIndex(-1, "tinygo-noruntime").IsNil(); got != tc.want {
+				t.Errorf("%s has tinygo-noruntime: %v, want %v", name, got, tc.want)
+			}
+		})
+	}
+}
+
 func TestWasmExportBasicBlockContext(t *testing.T) {
 	for _, scheduler := range []string{"none", "asyncify"} {
 		t.Run(scheduler, func(t *testing.T) {
@@ -1041,6 +1073,12 @@ func testCompilePackage(t *testing.T, options *compileopts.Options, file string)
 }
 
 func testCompilePackageWithDebug(t *testing.T, options *compileopts.Options, file string, debug bool) (llvm.Module, []error) {
+	return testCompileImportedPackage(t, options, file, "", debug)
+}
+
+// testCompileImportedPackage compiles the package importPath that file
+// imports, or the main package if importPath is empty.
+func testCompileImportedPackage(t *testing.T, options *compileopts.Options, file, importPath string, debug bool) (llvm.Module, []error) {
 	target, err := compileopts.LoadTarget(options)
 	if err != nil {
 		t.Fatal("failed to load target:", err)
@@ -1085,9 +1123,17 @@ func testCompilePackageWithDebug(t *testing.T, options *compileopts.Options, fil
 	// Compile AST to IR.
 	program := lprogram.LoadSSA()
 	pkg := lprogram.MainPkg()
+	moduleName := file
+	if importPath != "" {
+		pkg = lprogram.Packages[importPath]
+		if pkg == nil {
+			t.Fatalf("%s does not import %s", file, importPath)
+		}
+		moduleName = importPath
+	}
 	ssaPkg := program.Package(pkg.Pkg)
 	ssaPkg.Build()
-	return CompilePackage(file, pkg, ssaPkg, machine, compilerConfig, false)
+	return CompilePackage(moduleName, pkg, ssaPkg, machine, compilerConfig, false)
 }
 
 func TestReflectMethodRetentionMarkers(t *testing.T) {
