@@ -426,7 +426,12 @@ static bool ExecuteAssemblerImpl(AssemblerInvocation &Opts,
   MCOptions.MCNoWarn = Opts.NoWarn;
   MCOptions.MCFatalWarnings = Opts.FatalWarnings;
   MCOptions.MCNoTypeCheck = Opts.NoTypeCheck;
+#if LLVM_VERSION_MAJOR > 23
+  MCOptions.ShowMCInst =
+      Opts.ShowInst ? ShowMCInstMode::Full : ShowMCInstMode::None;
+#else
   MCOptions.ShowMCInst = Opts.ShowInst;
+#endif
   MCOptions.AsmVerbose = true;
   MCOptions.MCUseDwarfDirectory = MCTargetOptions::EnableDwarfDirectory;
   MCOptions.ABIName = Opts.TargetABI;
