@@ -4,7 +4,6 @@
 package bcm
 
 import (
-	"device/arm"
 	"errors"
 	"runtime/volatile"
 	"unsafe"
@@ -78,9 +77,9 @@ func (m *Mailbox) Property(buf []uint32) error {
 	msg[1] = propertyRequest
 	start := uintptr(unsafe.Pointer(&msg[0]))
 	end := start + uintptr(len(buf)*4)
-	arm.CleanDCache(start, end-start)
+	cleanDCache(start, end-start)
 	reply, err := m.Call(ChannelProperty, uint32(start)|busAlias)
-	arm.InvalidateDCache(start, end-start)
+	invalidateDCache(start, end-start)
 	if err != nil {
 		return err
 	}

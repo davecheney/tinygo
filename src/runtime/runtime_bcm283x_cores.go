@@ -3,7 +3,6 @@
 package runtime
 
 import (
-	"device/arm"
 	"device/bcm"
 	"runtime/volatile"
 	"unsafe"
@@ -17,19 +16,6 @@ const numCPU = 4
 // There are no interrupts that can wake a core yet.
 const hasExternalWakeups = false
 
-func currentCPU() uint32 {
-	return uint32(arm.MPIDR()) % numCPU
-}
-
-// Implemented in targets/bcm283x_cores.S.
-//
-//export bcm283x_start_cores
-func startCores(localBase uintptr)
-
-func startSecondaryCores() {
-	startCores(bcm.LocalBase)
-}
-
 // The function that cores 1 to 3 run, on their own system stack.
 //
 //export tinygo_runSecondaryCore
@@ -42,21 +28,6 @@ func runSecondaryCore() {
 
 	// The main function returned.
 	exit(0)
-}
-
-func spinLoopWait() {
-	arm.Yield()
-}
-
-// An event sent before wfe is not lost, because sev sets the event register.
-func coreWait() {
-	arm.WFE()
-}
-
-func schedulerEndWait(core uint32) {
-	schedulerWakePending[core].Store(1)
-	arm.DSB()
-	arm.SEV()
 }
 
 // Watchdog of the power manager. See Linux drivers/watchdog/bcm2835_wdt.c.
@@ -79,7 +50,7 @@ func exit(code int) {
 	pmWDOG.Set(pmPassword | pmResetTicks)
 	pmRSTC.Set(pmPassword | pmRSTC.Get()&^(pmPassword|pmRSTCMask) | pmRSTCFullReset)
 	for {
-		arm.WFE()
+		coreWait()
 	}
 }
 

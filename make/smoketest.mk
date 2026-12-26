@@ -942,6 +942,10 @@ smoketest-bcm: | build/smoke
 	@$(MD5SUM) $(SMOKE_OUT).elf
 	$(TINYGO) build -size short -o $(SMOKE_OUT).elf -target=raspberrypi-4b      examples/bcm-mailbox
 	@$(MD5SUM) $(SMOKE_OUT).elf
+	$(TINYGO) build -size short -o $(SMOKE_OUT).elf -target=raspberrypi-4b-arm64 examples/blinky1
+	@$(MD5SUM) $(SMOKE_OUT).elf
+	$(TINYGO) build -size short -o $(SMOKE_OUT).elf -target=raspberrypi-4b-arm64 -scheduler=cores -gc=leaking examples/serial
+	@$(MD5SUM) $(SMOKE_OUT).elf
 	$(TINYGO) build -size short -o $(SMOKE_OUT).elf -target=raspberrypi-1b      examples/blinky1
 	@$(MD5SUM) $(SMOKE_OUT).elf
 	$(TINYGO) build -size short -o $(SMOKE_OUT).elf -target=raspberrypi-1b -serial=uart examples/repl
