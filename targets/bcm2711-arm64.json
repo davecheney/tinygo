@@ -21,6 +21,7 @@
 	"ldflags": [
 		"--gc-sections",
 		"-z", "max-page-size=4096",
+		"-znorelro",
 		"--defsym=__num_cores=4"
 	],
 	"serial": "uart",

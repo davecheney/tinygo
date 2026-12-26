@@ -41,6 +41,13 @@ SECTIONS
         _edata = .;
     } >ram
 
+    /* The heap starts after .stack, so no section may follow it. */
+    .got :
+    {
+        *(.got)
+        *(.got.plt)
+    } >ram
+
     .bss (NOLOAD) :
     {
         . = ALIGN(4);
@@ -65,6 +72,7 @@ SECTIONS
 
     /DISCARD/ :
     {
+        *(.eh_frame)
         *(.dynstr*)
         *(.dynamic*)
         *(.plt*)
