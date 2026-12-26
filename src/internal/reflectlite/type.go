@@ -3,7 +3,7 @@ package reflectlite
 import (
 	"internal/gclayout"
 	"internal/itoa"
-	"sync/atomic"
+	"internal/runtime/atomic"
 	"unsafe"
 )
 

@@ -7,7 +7,7 @@ package runtime
 // targets that have far too little RAM even for the leaking memory allocator.
 
 import (
-	"sync/atomic"
+	"internal/runtime/atomic"
 	"unsafe"
 )
 

@@ -2,7 +2,7 @@
 
 package runtime
 
-import "sync/atomic"
+import "internal/runtime/atomic"
 
 var (
 	// Set to 1 by interruptSleepTicksMulticore to end a sleep in sleepTicks.

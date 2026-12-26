@@ -8,6 +8,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -18,7 +19,6 @@ runtime/cgo
 runtime/interrupt
 runtime/volatile
 sync
-sync/atomic
 syscall
 time
 tinygo
@@ -36,6 +36,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -51,7 +52,6 @@ runtime/cgo
 runtime/interrupt
 runtime/volatile
 sync
-sync/atomic
 syscall
 time
 tinygo
@@ -72,6 +72,7 @@ internal/itoa
 internal/oserror
 internal/race
 internal/reflectlite
+internal/runtime/atomic
 internal/strconv
 internal/stringslite
 internal/task
@@ -109,6 +110,7 @@ internal/abi
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/task
 machine
 math
@@ -117,7 +119,6 @@ runtime
 runtime/cgo
 runtime/interrupt
 runtime/volatile
-sync/atomic
 syscall
 tinygo
 unicode/utf8
@@ -130,6 +131,7 @@ internal/abi
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/task
 machine
 math
@@ -138,7 +140,6 @@ runtime
 runtime/cgo
 runtime/interrupt
 runtime/volatile
-sync/atomic
 syscall
 tinygo
 unicode/utf8
@@ -154,6 +155,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/task
 machine
 machine/usb
@@ -166,7 +168,6 @@ runtime/cgo
 runtime/interrupt
 runtime/volatile
 sync
-sync/atomic
 syscall
 tinygo
 unicode/utf8
@@ -181,12 +182,12 @@ internal/futex
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/task
 math
 math/bits
 runtime
 runtime/interrupt
-sync/atomic
 tinygo
 unicode/utf8
 unsafe
@@ -200,6 +201,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/task
 machine
 math
@@ -208,7 +210,6 @@ runtime
 runtime/cgo
 runtime/interrupt
 runtime/volatile
-sync/atomic
 syscall
 tinygo
 unicode/utf8
@@ -224,6 +225,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/task
 machine
 machine/usb
@@ -250,6 +252,7 @@ internal/abi
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/task
 machine
 math
@@ -259,7 +262,6 @@ runtime/cgo
 runtime/interrupt
 runtime/volatile
 sync
-sync/atomic
 syscall
 tinygo
 unicode/utf8
@@ -270,13 +272,13 @@ internal/abi
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/task
 math
 math/bits
 runtime
 runtime/interrupt
 runtime/volatile
-sync/atomic
 tinygo
 unicode/utf8
 unsafe
@@ -291,6 +293,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -301,7 +304,6 @@ runtime/cgo
 runtime/interrupt
 runtime/volatile
 sync
-sync/atomic
 syscall
 time
 tinygo
@@ -317,6 +319,7 @@ internal/gclayout
 internal/itoa
 internal/race
 internal/reflectlite
+internal/runtime/atomic
 internal/strconv
 internal/stringslite
 internal/synctest
@@ -330,7 +333,6 @@ runtime/interrupt
 runtime/volatile
 slices
 sync
-sync/atomic
 syscall
 syscall/js
 time
@@ -348,6 +350,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -358,7 +361,6 @@ runtime/cgo
 runtime/interrupt
 runtime/volatile
 sync
-sync/atomic
 syscall
 time
 tinygo
@@ -375,6 +377,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -385,7 +388,6 @@ runtime/cgo
 runtime/interrupt
 runtime/volatile
 sync
-sync/atomic
 syscall
 time
 tinygo
@@ -402,6 +404,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -412,7 +415,6 @@ runtime/cgo
 runtime/interrupt
 runtime/volatile
 sync
-sync/atomic
 syscall
 time
 tinygo
@@ -434,6 +436,7 @@ internal/itoa
 internal/oserror
 internal/race
 internal/reflectlite
+internal/runtime/atomic
 internal/strconv
 internal/stringslite
 internal/task
@@ -483,6 +486,7 @@ internal/itoa
 internal/oserror
 internal/race
 internal/reflectlite
+internal/runtime/atomic
 internal/strconv
 internal/stringslite
 internal/task
@@ -527,6 +531,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -558,6 +563,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -589,6 +595,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -627,6 +634,7 @@ internal/itoa
 internal/oserror
 internal/race
 internal/reflectlite
+internal/runtime/atomic
 internal/strconv
 internal/stringslite
 internal/task
@@ -678,6 +686,7 @@ internal/itoa
 internal/oserror
 internal/race
 internal/reflectlite
+internal/runtime/atomic
 internal/strconv
 internal/stringslite
 internal/task
@@ -718,6 +727,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -728,7 +738,6 @@ runtime/cgo
 runtime/interrupt
 runtime/volatile
 sync
-sync/atomic
 syscall
 time
 tinygo
@@ -747,6 +756,7 @@ internal/itoa
 internal/oserror
 internal/race
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 io
@@ -762,7 +772,6 @@ runtime/interrupt
 runtime/volatile
 slices
 sync
-sync/atomic
 syscall
 time
 tinygo
@@ -779,6 +788,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -808,6 +818,7 @@ internal/abi
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/task
 machine
 math
@@ -815,7 +826,6 @@ math/bits
 runtime
 runtime/interrupt
 runtime/volatile
-sync/atomic
 tinygo
 unicode/utf8
 unsafe
@@ -830,6 +840,7 @@ internal/itoa
 internal/oserror
 internal/race
 internal/reflectlite
+internal/runtime/atomic
 internal/strconv
 internal/stringslite
 internal/task
@@ -872,6 +883,7 @@ internal/itoa
 internal/oserror
 internal/race
 internal/reflectlite
+internal/runtime/atomic
 internal/strconv
 internal/stringslite
 internal/task
@@ -919,6 +931,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/strconv
 internal/stringslite
 internal/task
@@ -954,6 +967,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -987,6 +1001,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -1018,6 +1033,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -1028,7 +1044,6 @@ runtime/cgo
 runtime/interrupt
 runtime/volatile
 sync
-sync/atomic
 syscall
 time
 tinygo
@@ -1045,6 +1060,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -1076,6 +1092,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/task
 machine
 machine/usb
@@ -1103,6 +1120,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/task
 machine
 math
@@ -1111,7 +1129,6 @@ runtime
 runtime/cgo
 runtime/interrupt
 runtime/volatile
-sync/atomic
 syscall
 tinygo
 unicode/utf8
@@ -1125,6 +1142,7 @@ internal/bytealg
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -1135,7 +1153,6 @@ runtime/cgo
 runtime/interrupt
 runtime/volatile
 sync
-sync/atomic
 syscall
 time
 tinygo
@@ -1152,6 +1169,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -1165,7 +1183,6 @@ runtime/cgo
 runtime/interrupt
 runtime/volatile
 sync
-sync/atomic
 syscall
 time
 tinygo
@@ -1182,6 +1199,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -1192,7 +1210,6 @@ runtime/cgo
 runtime/interrupt
 runtime/volatile
 sync
-sync/atomic
 syscall
 time
 tinygo
@@ -1212,6 +1229,7 @@ internal/godebug
 internal/godebugs
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -1240,6 +1258,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -1250,7 +1269,6 @@ runtime/cgo
 runtime/interrupt
 runtime/volatile
 sync
-sync/atomic
 syscall
 time
 tinygo
@@ -1267,6 +1285,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -1277,7 +1296,6 @@ runtime/cgo
 runtime/interrupt
 runtime/volatile
 sync
-sync/atomic
 syscall
 time
 tinygo
@@ -1299,6 +1317,7 @@ internal/itoa
 internal/oserror
 internal/race
 internal/reflectlite
+internal/runtime/atomic
 internal/strconv
 internal/stringslite
 internal/task
@@ -1341,6 +1360,7 @@ internal/bytealg
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -1351,7 +1371,6 @@ runtime/cgo
 runtime/interrupt
 runtime/volatile
 sync
-sync/atomic
 syscall
 time
 tinygo
@@ -1368,6 +1387,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -1396,6 +1416,7 @@ internal/abi
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/task
 machine
 math
@@ -1404,7 +1425,6 @@ runtime
 runtime/cgo
 runtime/interrupt
 runtime/volatile
-sync/atomic
 syscall
 tinygo
 unicode/utf8
@@ -1420,6 +1440,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -1451,6 +1472,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -1465,7 +1487,6 @@ runtime/cgo
 runtime/interrupt
 runtime/volatile
 sync
-sync/atomic
 syscall
 time
 tinygo
@@ -1487,6 +1508,7 @@ internal/itoa
 internal/oserror
 internal/race
 internal/reflectlite
+internal/runtime/atomic
 internal/strconv
 internal/stringslite
 internal/task
@@ -1531,6 +1553,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -1561,6 +1584,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/task
 machine
 math
@@ -1569,7 +1593,6 @@ runtime
 runtime/cgo
 runtime/interrupt
 runtime/volatile
-sync/atomic
 syscall
 tinygo
 unicode/utf8
@@ -1590,6 +1613,7 @@ internal/itoa
 internal/oserror
 internal/race
 internal/reflectlite
+internal/runtime/atomic
 internal/strconv
 internal/stringslite
 internal/task
@@ -1633,6 +1657,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/task
 machine
 math
@@ -1641,7 +1666,6 @@ runtime
 runtime/cgo
 runtime/interrupt
 runtime/volatile
-sync/atomic
 syscall
 tinygo
 unicode
@@ -1663,6 +1687,7 @@ internal/itoa
 internal/oserror
 internal/race
 internal/reflectlite
+internal/runtime/atomic
 internal/strconv
 internal/stringslite
 internal/task
@@ -1704,6 +1729,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -1718,7 +1744,6 @@ runtime/cgo
 runtime/interrupt
 runtime/volatile
 sync
-sync/atomic
 syscall
 time
 tinygo
@@ -1735,6 +1760,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -1766,6 +1792,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -1798,6 +1825,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine
@@ -1829,6 +1857,7 @@ internal/bytealg
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/strconv
 internal/stringslite
 internal/synctest
@@ -1840,7 +1869,6 @@ runtime/interrupt
 runtime/volatile
 strconv
 sync
-sync/atomic
 syscall/js
 tinygo
 unicode/utf8
@@ -1851,13 +1879,13 @@ internal/abi
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/task
 math
 math/bits
 runtime
 runtime/interrupt
 runtime/volatile
-sync/atomic
 tinygo
 unicode/utf8
 unsafe
@@ -1872,6 +1900,7 @@ internal/byteorder
 internal/gclayout
 internal/itoa
 internal/reflectlite
+internal/runtime/atomic
 internal/stringslite
 internal/task
 machine

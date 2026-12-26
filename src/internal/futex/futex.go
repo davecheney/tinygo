@@ -6,7 +6,7 @@ package futex
 // For more information, see: https://outerproduct.net/futex-dictionary.html
 
 import (
-	"sync/atomic"
+	"internal/runtime/atomic"
 	"unsafe"
 )
 

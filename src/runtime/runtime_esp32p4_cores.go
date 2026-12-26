@@ -5,9 +5,9 @@ package runtime
 import (
 	"device/esp"
 	"device/riscv"
+	"internal/runtime/atomic"
 	"internal/task"
 	"runtime/interrupt"
-	"sync/atomic"
 )
 
 // CPU interrupt line for the FROM_CPU software interrupts, on both cores.

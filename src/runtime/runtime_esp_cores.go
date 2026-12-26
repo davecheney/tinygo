@@ -4,8 +4,8 @@ package runtime
 
 import (
 	"device"
+	"internal/runtime/atomic"
 	"runtime/interrupt"
-	"sync/atomic"
 	"unsafe"
 )
 

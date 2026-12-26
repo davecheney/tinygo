@@ -7,9 +7,9 @@ package runtime
 // the functions to pick, wake and wait for work.
 
 import (
+	"internal/runtime/atomic"
 	"internal/task"
 	"runtime/interrupt"
-	"sync/atomic"
 )
 
 const hasScheduler = true

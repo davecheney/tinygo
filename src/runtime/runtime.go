@@ -2,8 +2,8 @@ package runtime
 
 import (
 	"internal/reflectlite"
+	"internal/runtime/atomic"
 	"math/bits"
-	"sync/atomic"
 	"unsafe"
 )
 

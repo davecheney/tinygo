@@ -3,9 +3,9 @@
 package runtime
 
 import (
+	"internal/runtime/atomic"
 	"internal/task"
 	"runtime/interrupt"
-	"sync/atomic"
 )
 
 // Non-zero when secondary cores may enter the scheduler.

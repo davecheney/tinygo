@@ -2,7 +2,7 @@
 
 package runtime
 
-import "sync/atomic"
+import "internal/runtime/atomic"
 
 // timeOffset is how long the monotonic clock started after the Unix epoch. It
 // should be a positive integer under normal operation or zero when it has not

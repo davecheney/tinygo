@@ -4,9 +4,9 @@ package runtime
 
 import (
 	"device/riscv"
+	"internal/runtime/atomic"
 	"internal/task"
 	"runtime/volatile"
-	"sync/atomic"
 	"unsafe"
 )
 

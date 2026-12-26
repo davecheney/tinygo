@@ -3,7 +3,7 @@
 package task
 
 import (
-	"sync/atomic"
+	"internal/runtime/atomic"
 	"unsafe"
 )
 

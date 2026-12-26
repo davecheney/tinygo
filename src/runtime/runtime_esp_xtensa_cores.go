@@ -5,10 +5,10 @@ package runtime
 import (
 	"device"
 	"device/esp"
+	"internal/runtime/atomic"
 	"internal/task"
 	"runtime/interrupt"
 	"runtime/volatile"
-	"sync/atomic"
 	"unsafe"
 )
 

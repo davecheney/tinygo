@@ -1,8 +1,8 @@
 package runtime
 
 import (
+	"internal/runtime/atomic"
 	"internal/task"
-	"sync/atomic"
 	"unsafe"
 )
 

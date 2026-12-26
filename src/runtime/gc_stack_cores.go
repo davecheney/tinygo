@@ -3,8 +3,8 @@
 package runtime
 
 import (
+	"internal/runtime/atomic"
 	"internal/task"
-	"sync/atomic"
 )
 
 // Normally 0. During a GC scan it has various purposes for signalling between

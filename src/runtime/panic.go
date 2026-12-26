@@ -1,9 +1,9 @@
 package runtime
 
 import (
+	"internal/runtime/atomic"
 	"internal/task"
 	"runtime/interrupt"
-	"sync/atomic"
 	"tinygo"
 	"unsafe"
 )

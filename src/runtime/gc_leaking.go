@@ -7,8 +7,8 @@ package runtime
 // may be the only memory allocator possible.
 
 import (
+	"internal/runtime/atomic"
 	"internal/task"
-	"sync/atomic"
 	"unsafe"
 )
 

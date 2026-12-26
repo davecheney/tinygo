@@ -314,6 +314,8 @@ func pathsToOverride(config *compileopts.Config) map[string]gorootOverride {
 		"internal/itoa/":                  replace,
 		"internal/reflectlite/":           replace,
 		"internal/gclayout":               replace,
+		"internal/runtime/":               mergeSubdirs,
+		"internal/runtime/atomic/":        replace,
 		"internal/task/":                  replace,
 		"internal/wasi/":                  replace,
 		"machine/":                        replace,

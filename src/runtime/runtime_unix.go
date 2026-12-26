@@ -4,9 +4,9 @@ package runtime
 
 import (
 	"internal/futex"
+	"internal/runtime/atomic"
 	"internal/task"
 	"math/bits"
-	"sync/atomic"
 	"tinygo"
 	"unsafe"
 )

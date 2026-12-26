@@ -5,7 +5,7 @@ package task
 // Atomics implementation for non-cooperative systems (multithreaded, etc).
 // These atomic types use real atomic instructions.
 
-import "sync/atomic"
+import "internal/runtime/atomic"
 
 type (
 	Uintptr = atomic.Uintptr

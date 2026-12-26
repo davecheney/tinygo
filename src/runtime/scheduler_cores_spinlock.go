@@ -2,7 +2,7 @@
 
 package runtime
 
-import "sync/atomic"
+import "internal/runtime/atomic"
 
 var (
 	printLock     spinLock

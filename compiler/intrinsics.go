@@ -38,7 +38,7 @@ func (b *builder) defineIntrinsicFunction() {
 		b.createFunctionStart(true)
 		b.emitARMEvent(armEventInstructions[name])
 		b.CreateRetVoid()
-	case strings.HasPrefix(name, "sync/atomic.") && token.IsExported(b.fn.Name()):
+	case (strings.HasPrefix(name, "sync/atomic.") || strings.HasPrefix(name, "internal/runtime/atomic.")) && token.IsExported(b.fn.Name()):
 		b.createFunctionStart(true)
 		returnValue := b.createAtomicOp(b.fn.Name())
 		if !returnValue.IsNil() {
