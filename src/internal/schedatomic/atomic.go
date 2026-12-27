@@ -1,6 +1,6 @@
 //go:build !tinygo.unicore
 
-package task
+package schedatomic
 
 // Atomics implementation for non-cooperative systems (multithreaded, etc).
 // These atomic types use real atomic instructions.
@@ -8,7 +8,6 @@ package task
 import "internal/runtime/atomic"
 
 type (
-	Uintptr = atomic.Uintptr
-	Uint32  = atomic.Uint32
-	Uint64  = atomic.Uint64
+	Int32  = atomic.Int32
+	Uint32 = atomic.Uint32
 )

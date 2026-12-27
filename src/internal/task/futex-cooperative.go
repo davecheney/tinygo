@@ -2,13 +2,15 @@
 
 package task
 
+import "internal/schedatomic"
+
 // A futex is a way for userspace to wait with the pointer as the key, and for
 // another thread to wake one or all waiting threads keyed on the same pointer.
 //
 // A futex does not change the underlying value, it only reads it before to prevent
 // lost wake-ups.
 type Futex struct {
-	Uint32
+	schedatomic.Uint32
 	waiters Stack
 }
 
@@ -16,7 +18,7 @@ type Futex struct {
 // to sleep. Return true if we were definitely awoken by a call to Wake or
 // WakeAll, and false if we can't be sure of that.
 func (f *Futex) Wait(cmp uint32) (awoken bool) {
-	if f.Uint32.v != cmp {
+	if f.Uint32.Load() != cmp {
 		return false
 	}
 

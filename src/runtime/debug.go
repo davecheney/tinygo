@@ -1,6 +1,9 @@
 package runtime
 
-import "internal/task"
+import (
+	"internal/schedatomic"
+	"internal/task"
+)
 
 // Stub for NumCgoCall, does not return the real value
 func NumCgoCall() int {
@@ -23,7 +26,7 @@ func SetBlockProfileRate(rate int) {
 
 // Rate for the next CPU profile, or the rate of the running one with
 // cpuProfileOn set.
-var cpuProfileRate task.Uint32
+var cpuProfileRate schedatomic.Uint32
 
 const cpuProfileOn = 1 << 31
 

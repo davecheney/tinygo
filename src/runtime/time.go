@@ -1,11 +1,12 @@
 package runtime
 
 import (
+	"internal/schedatomic"
 	"internal/task"
 	"unsafe"
 )
 
-var timerChannelsEnabled task.Uint32
+var timerChannelsEnabled schedatomic.Uint32
 
 // This is the timer that's used internally inside the runtime.
 type timer struct {

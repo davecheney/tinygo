@@ -9,6 +9,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -37,6 +38,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -73,6 +75,7 @@ internal/oserror
 internal/race
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/strconv
 internal/stringslite
 internal/task
@@ -111,6 +114,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/task
 machine
 math
@@ -132,6 +136,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/task
 machine
 math
@@ -156,6 +161,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/task
 machine
 machine/usb
@@ -183,6 +189,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/task
 math
 math/bits
@@ -202,6 +209,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/task
 machine
 math
@@ -226,6 +234,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/task
 machine
 machine/usb
@@ -253,6 +262,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/task
 machine
 math
@@ -273,6 +283,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/task
 math
 math/bits
@@ -294,6 +305,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -320,6 +332,7 @@ internal/itoa
 internal/race
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/strconv
 internal/stringslite
 internal/synctest
@@ -351,6 +364,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -378,6 +392,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -405,6 +420,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -437,6 +453,7 @@ internal/oserror
 internal/race
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/strconv
 internal/stringslite
 internal/task
@@ -487,6 +504,7 @@ internal/oserror
 internal/race
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/strconv
 internal/stringslite
 internal/task
@@ -532,6 +550,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -564,6 +583,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -596,6 +616,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -635,6 +656,7 @@ internal/oserror
 internal/race
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/strconv
 internal/stringslite
 internal/task
@@ -687,6 +709,7 @@ internal/oserror
 internal/race
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/strconv
 internal/stringslite
 internal/task
@@ -728,6 +751,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -757,6 +781,7 @@ internal/oserror
 internal/race
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 io
@@ -789,6 +814,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -819,6 +845,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/task
 machine
 math
@@ -841,6 +868,7 @@ internal/oserror
 internal/race
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/strconv
 internal/stringslite
 internal/task
@@ -884,6 +912,7 @@ internal/oserror
 internal/race
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/strconv
 internal/stringslite
 internal/task
@@ -932,6 +961,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/strconv
 internal/stringslite
 internal/task
@@ -968,6 +998,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -1002,6 +1033,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -1034,6 +1066,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -1061,6 +1094,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -1093,6 +1127,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/task
 machine
 machine/usb
@@ -1121,6 +1156,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/task
 machine
 math
@@ -1143,6 +1179,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -1170,6 +1207,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -1200,6 +1238,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -1230,6 +1269,7 @@ internal/godebugs
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -1259,6 +1299,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -1286,6 +1327,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -1318,6 +1360,7 @@ internal/oserror
 internal/race
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/strconv
 internal/stringslite
 internal/task
@@ -1361,6 +1404,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -1388,6 +1432,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -1417,6 +1462,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/task
 machine
 math
@@ -1441,6 +1487,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -1473,6 +1520,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -1509,6 +1557,7 @@ internal/oserror
 internal/race
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/strconv
 internal/stringslite
 internal/task
@@ -1554,6 +1603,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -1585,6 +1635,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/task
 machine
 math
@@ -1614,6 +1665,7 @@ internal/oserror
 internal/race
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/strconv
 internal/stringslite
 internal/task
@@ -1658,6 +1710,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/task
 machine
 math
@@ -1688,6 +1741,7 @@ internal/oserror
 internal/race
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/strconv
 internal/stringslite
 internal/task
@@ -1730,6 +1784,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -1761,6 +1816,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -1793,6 +1849,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -1826,6 +1883,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine
@@ -1858,6 +1916,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/strconv
 internal/stringslite
 internal/synctest
@@ -1880,6 +1939,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/task
 math
 math/bits
@@ -1901,6 +1961,7 @@ internal/gclayout
 internal/itoa
 internal/reflectlite
 internal/runtime/atomic
+internal/schedatomic
 internal/stringslite
 internal/task
 machine

@@ -2,10 +2,10 @@
 
 package runtime
 
-import "internal/task"
+import "internal/runtime/atomic"
 
 type runtimeSpinLock struct {
-	state task.Uint32
+	state atomic.Uint32
 }
 
 func (lock *runtimeSpinLock) Lock() {

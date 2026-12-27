@@ -1,13 +1,14 @@
 package runtime
 
 import (
+	"internal/schedatomic"
 	"internal/task"
 	"unsafe"
 )
 
 const synctestBaseTime = 946684800000000000
 
-var synctestEnabled task.Uint32
+var synctestEnabled schedatomic.Uint32
 
 func synctestIsEnabled() bool {
 	return synctestSupported && synctestEnabled.Load() != 0
@@ -359,7 +360,7 @@ func synctestTaskBlockEnd(t *task.Task, blocked bool) {
 	}
 }
 
-func synctestTaskBlockCommit(t *task.Task, state *task.Uint32, old, new uint32) bool {
+func synctestTaskBlockCommit(t *task.Task, state *schedatomic.Uint32, old, new uint32) bool {
 	bubble := taskSynctestBubble(t)
 	if bubble == nil {
 		return false
@@ -391,7 +392,7 @@ func synctestBlockEnd(t *task.Task, blocked bool) {
 	synctestTaskBlockEnd(t, blocked)
 }
 
-func synctestBlockCommit(t *task.Task, state *task.Uint32, old, new uint32) bool {
+func synctestBlockCommit(t *task.Task, state *schedatomic.Uint32, old, new uint32) bool {
 	return synctestTaskBlockCommit(t, state, old, new)
 }
 

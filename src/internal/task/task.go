@@ -1,6 +1,7 @@
 package task
 
 import (
+	"internal/schedatomic"
 	"unsafe"
 )
 
@@ -73,8 +74,8 @@ func (t *Task) SetDataUint32(val uint32) {
 }
 
 // DataAtomicUint32 returns the Data field as an atomic-if-needed Uint32 value.
-func (t *Task) DataAtomicUint32() *Uint32 {
-	return (*Uint32)(unsafe.Pointer(&t.Data))
+func (t *Task) DataAtomicUint32() *schedatomic.Uint32 {
+	return (*schedatomic.Uint32)(unsafe.Pointer(&t.Data))
 }
 
 // getGoroutineStackSize is a compiler intrinsic that returns the stack size for

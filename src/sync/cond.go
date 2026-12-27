@@ -1,6 +1,7 @@
 package sync
 
 import (
+	"internal/schedatomic"
 	"internal/task"
 	"unsafe"
 )
@@ -33,7 +34,7 @@ func (c *Cond) trySignal() bool {
 		if t.SynctestBubble != nil && task.Current().SynctestBubble != t.SynctestBubble {
 			runtimeFatal("semaphore wake of synctest goroutine from outside bubble")
 		}
-		dataPtr := (*task.Uint32)(unsafe.Pointer(&t.Data))
+		dataPtr := (*schedatomic.Uint32)(unsafe.Pointer(&t.Data))
 
 		if dataPtr.Swap(condSignaled) == condBlocked {
 			scheduleTask(t)
@@ -62,7 +63,7 @@ func (c *Cond) Broadcast() {
 func (c *Cond) Wait() {
 	// Mark us as not yet signalled or sleeping.
 	t := task.Current()
-	dataPtr := (*task.Uint32)(unsafe.Pointer(&t.Data))
+	dataPtr := (*schedatomic.Uint32)(unsafe.Pointer(&t.Data))
 	dataPtr.Store(condWaiting)
 
 	// Add us to the list of waiting goroutines.
@@ -106,4 +107,4 @@ func synctestBlockBegin(*task.Task) bool
 func synctestBlockEnd(*task.Task, bool)
 
 //go:linkname synctestBlockCommit runtime.synctestBlockCommit
-func synctestBlockCommit(*task.Task, *task.Uint32, uint32, uint32) bool
+func synctestBlockCommit(*task.Task, *schedatomic.Uint32, uint32, uint32) bool
