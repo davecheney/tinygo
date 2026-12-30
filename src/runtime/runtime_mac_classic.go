@@ -1,4 +1,4 @@
-//go:build mac_classic
+//go:build mac_classic && !mac_toolbox
 
 package runtime
 
@@ -7,9 +7,6 @@ import (
 	"runtime/volatile"
 	"unsafe"
 )
-
-// Low memory globals of the ROM, see Inside Macintosh volume III, appendix D.
-const macScrnBase = 0x824
 
 // 6522 versatile interface adapter, see Inside Macintosh volume III, chapter 2
 // "The Macintosh Hardware".
@@ -37,9 +34,6 @@ var interrupt1 [0]byte
 //go:extern tinygo_interruptIgnore
 var interruptIgnore [0]byte
 
-//go:extern tinygo_exceptions
-var exceptions [0]byte
-
 //export main
 func main() {
 	// The memory from the screen upward belongs to the hardware.
@@ -63,9 +57,7 @@ func initInterrupts() {
 		vectors[i].Set(uint32(uintptr(unsafe.Pointer(&interruptIgnore))))
 	}
 	for i := 2; i < 12; i++ {
-		const stubSize = 10 // see tinygo_exceptions
-		stub := uintptr(unsafe.Pointer(&exceptions)) + uintptr(i-2)*stubSize
-		vectors[i].Set(uint32(stub))
+		setExceptionVector(i)
 	}
 	vectors[25].Set(uint32(uintptr(unsafe.Pointer(&interrupt1))))
 }
@@ -139,39 +131,5 @@ func nanosecondsToTicks(ns int64) timeUnit {
 func sleepTicks(d timeUnit) {
 	end := ticks() + d
 	for ticks() < end {
-	}
-}
-
-// exceptionFrame is the stack after an exception stub pushed the vector number.
-// See the M68000 Family Programmer's Reference Manual, appendix B.
-type exceptionFrame struct {
-	vector uint32
-	words  [7]uint16
-}
-
-//export tinygo_handleException
-func handleException(frame *exceptionFrame) {
-	words := frame.words[:]
-	printstring("fatal error: exception vector ")
-	printuint32(frame.vector)
-	if frame.vector <= 3 {
-		// Bus error and address error.
-		printstring(" address ")
-		printptr(uintptr(words[1])<<16 | uintptr(words[2]))
-		words = words[4:]
-	}
-	printstring(" at pc ")
-	printptr(uintptr(words[1])<<16 | uintptr(words[2]))
-	printnl()
-	abort()
-}
-
-func exit(code int) {
-	abort()
-}
-
-func abort() {
-	m68k.DisableInterrupts()
-	for {
 	}
 }

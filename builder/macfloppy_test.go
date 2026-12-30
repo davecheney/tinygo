@@ -41,6 +41,10 @@ func TestMacFloppyImage(t *testing.T) {
 	if start+blocks != 1598 {
 		t.Errorf("allocation blocks end at sector %d", start+blocks)
 	}
+	system := image[(start+2*macTreeNodes)*512:][:512]
+	if text := "Hello from the TinyGo System file!"; !bytes.Contains(system, []byte(text)) {
+		t.Error("System file has no string resource")
+	}
 	used := 0
 	for _, b := range image[1536:2048] {
 		used += bits.OnesCount8(b)

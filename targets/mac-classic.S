@@ -80,7 +80,9 @@ tinygo_boot:
 .global _start
 .type _start,@function
 _start:
+#ifndef MAC_TOOLBOX
     .short  0x46fc, 0x2700              // move.w #0x2700, %sr
+#endif
     lea     _stack_top, %sp
     lea     _sbss, %a0
     move.l  #_ebss, %d1

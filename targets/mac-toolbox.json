@@ -1,0 +1,11 @@
+{
+	"inherits": ["mac-classic"],
+	"build-tags": ["mac_toolbox"],
+	"default-stack-size": 16384,
+	"cflags": [
+		"-DMAC_TOOLBOX"
+	],
+	"extra-files": [
+		"src/device/mac/toolbox_m68k.S"
+	]
+}
