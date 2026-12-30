@@ -104,15 +104,23 @@ ifneq ($(USE_SYSTEM_BINARYEN),1)
 # use mimalloc, see https://github.com/WebAssembly/binaryen/issues/5561
 ifeq ($(uname),Linux)
 BINARYEN_OPTION += -DBUILD_MIMALLOC=ON
-BINARYEN_SUBMODULES = third_party/mimalloc
+BINARYEN_DEPS = mimalloc-source
 endif
 
 # Build Binaryen
 .PHONY: binaryen
 binaryen: build/wasm-opt$(EXE)
-build/wasm-opt$(EXE):
+build/wasm-opt$(EXE): | $(BINARYEN_DEPS)
 	mkdir -p build
-	$(if $(BINARYEN_SUBMODULES),cd lib/binaryen && git submodule update --init $(BINARYEN_SUBMODULES))
 	cd lib/binaryen && cmake -G Ninja . -DBUILD_SHARED_LIBS=OFF -DBUILD_TESTS=OFF -DENABLE_WERROR=OFF $(BINARYEN_OPTION) && ninja bin/wasm-opt$(EXE)
 	cp lib/binaryen/bin/wasm-opt$(EXE) build/wasm-opt$(EXE)
 endif
+
+.PHONY: mimalloc-source
+mimalloc-source:
+	cd lib/binaryen && git submodule update --init third_party/mimalloc
+
+build/libmimalloc.a: | mimalloc-source
+	mkdir -p build
+	$(CC) -O3 -DNDEBUG -DMI_MALLOC_OVERRIDE -DMI_LIBC_MUSL=1 -fno-builtin-malloc -Ilib/binaryen/third_party/mimalloc/include -c -o build/mimalloc.o lib/binaryen/third_party/mimalloc/src/static.c
+	$(AR) rcs $@ build/mimalloc.o
