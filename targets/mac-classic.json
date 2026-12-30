@@ -1,0 +1,8 @@
+{
+	"inherits": ["m68000"],
+	"build-tags": ["mac_classic"],
+	"linkerscript": "targets/mac-classic.ld",
+	"extra-files": [
+		"targets/mac-classic.S"
+	]
+}

@@ -1298,6 +1298,13 @@ func Build(pkgName, outpath, tmpdir string, config *compileopts.Config) (*BuildR
 		if err != nil {
 			return nil, err
 		}
+	case "macfloppy":
+		// Bootable floppy disk image for the classic Macintosh.
+		result.Binary = filepath.Join(tmpdir, "main"+outext)
+		err := makeMacFloppy(result.Executable, result.Binary)
+		if err != nil {
+			return nil, err
+		}
 	case "nrf-dfu":
 		// special format for nrfutil for Nordic chips
 		result.Binary = filepath.Join(tmpdir, "main"+outext)

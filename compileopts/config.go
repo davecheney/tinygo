@@ -688,6 +688,9 @@ func (c *Config) BinaryFormat(ext string) string {
 			return c.Target.BinaryFormat + "-img"
 		}
 		return "bin"
+	case ".dsk":
+		// Floppy disk image for the classic Macintosh.
+		return "macfloppy"
 	case ".hex":
 		// Similar to bin, but includes the start address and is thus usually a
 		// better format.
