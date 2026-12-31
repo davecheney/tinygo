@@ -956,12 +956,18 @@ func Build(pkgName, outpath, tmpdir string, config *compileopts.Config) (*BuildR
 	}
 
 	// Add library dependencies needed by the linker, usually from the cache.
+	var unlocks []func()
+	defer func() {
+		for _, unlock := range slices.Backward(unlocks) {
+			unlock()
+		}
+	}()
 	for _, library := range libraries.linker {
 		job, unlock, err := library.load(config, tmpdir, libraryInputs[library.name])
 		if err != nil {
 			return nil, err
 		}
-		defer unlock()
+		unlocks = append(unlocks, unlock)
 		linkerDependencies = append(linkerDependencies, job)
 	}
 

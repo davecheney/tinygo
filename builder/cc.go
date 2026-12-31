@@ -177,8 +177,8 @@ func scanCDependencies(source, tmpdir string, flags []string, printCommands func
 	baseDir := workingDir
 	for i, flag := range flags {
 		dir := ""
-		if strings.HasPrefix(flag, "-working-directory=") {
-			dir = strings.TrimPrefix(flag, "-working-directory=")
+		if value, ok := strings.CutPrefix(flag, "-working-directory="); ok {
+			dir = value
 		} else if flag == "-working-directory" && i+1 < len(flags) {
 			dir = flags[i+1]
 		}

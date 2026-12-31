@@ -519,6 +519,7 @@ func (c *Config) libcHeaderDir(name string) string {
 	}
 	return filepath.Join(c.LibraryPath(name), "include")
 }
+
 // LibcCFlags returns the C compiler flags for the configured libc.
 // It only uses flags that are part of the libc path, so it can safely be used
 // to compile another C library.

@@ -920,7 +920,6 @@ func (l *Library) load(config *compileopts.Config, tmpdir string, input *library
 	groupSize := compileGroupSize(len(input.Sources), cap(config.Options.Semaphore))
 	for _, source := range input.Sources {
 		// Strip leading "../" parts off the path.
-		source := source
 		cleanpath := source.Path
 		for strings.HasPrefix(cleanpath, "../") {
 			cleanpath = cleanpath[3:]
