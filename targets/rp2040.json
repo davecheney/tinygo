@@ -1,7 +1,7 @@
 {
     "inherits": ["cortex-m0plus"],
     "inheritable-only": true,
-    "build-tags": ["rp2040", "machine.uart", "machine.spi", "machine.i2c", "machine.watchdog", "machine.flash", "machine.hwrng", "machine.usb", "machine.deepsleep", "rp", "machine.device_id"],
+    "build-tags": ["rp2040", "machine.uart", "machine.spi", "machine.i2c", "machine.watchdog", "machine.flash", "machine.hwrng", "machine.usb", "machine.deepsleep", "rp", "rp2", "machine.device_id"],
     "scheduler": "tasks",
     "flash-1200-bps-reset": "true",
     "flash-method": "msd",
@@ -13,7 +13,7 @@
     "uf2-family-id": "0xe48bff56",
     "rp2040-boot-patch": true,
     "extra-files": [
-        "src/device/rp/rp2040.s"
+        "src/device/rp2/rp2040.s"
     ],
     "ldflags": [
         "--defsym=__num_cores=2"

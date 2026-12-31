@@ -2,12 +2,9 @@
 
 package machine
 
-import (
-	"device/rp"
-	"unsafe"
-)
+import "device/rp2"
 
-var resets = (*rp.RESETS_Type)(unsafe.Pointer(rp.RESETS))
+var resets = rp2.RESETS
 
 // resetBlock resets hardware blocks specified
 // by the bit pattern in bits.

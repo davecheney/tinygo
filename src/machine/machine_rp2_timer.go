@@ -4,11 +4,9 @@ package machine
 
 import (
 	"device/arm"
+	"device/rp2"
 	"runtime/interrupt"
-	"runtime/volatile"
 )
-
-const numTimers = 4
 
 // Alarm0 is reserved for sleeping by tinygo runtime code for RP2040.
 // Alarm0 is also IRQ0
@@ -18,38 +16,21 @@ const sleepAlarmIRQ = 0
 // The minimum sleep duration in μs (ticks)
 const minSleep = 10
 
-type timerType struct {
-	timeHW   volatile.Register32
-	timeLW   volatile.Register32
-	timeHR   volatile.Register32
-	timeLR   volatile.Register32
-	alarm    [numTimers]volatile.Register32
-	armed    volatile.Register32
-	timeRawH volatile.Register32
-	timeRawL volatile.Register32
-	dbgPause volatile.Register32
-	pause    volatile.Register32
-	locked   [rp2350ExtraReg]volatile.Register32
-	source   [rp2350ExtraReg]volatile.Register32
-	intR     volatile.Register32
-	intE     volatile.Register32
-	intF     volatile.Register32
-	intS     volatile.Register32
-}
+type timerType rp2.TIMER_Type
 
 // TimeElapsed returns time elapsed since power up, in microseconds.
 func (tmr *timerType) timeElapsed() (us uint64) {
 	// Need to make sure that the upper 32 bits of the timer
 	// don't change, so read that first
-	hi := tmr.timeRawH.Get()
+	hi := tmr.TIMERAWH.Get()
 	var lo, nextHi uint32
 	for {
 		// Read the lower 32 bits
-		lo = tmr.timeRawL.Get()
+		lo = tmr.TIMERAWL.Get()
 		// Now read the upper 32 bits again and
 		// check that it hasn't incremented. If it has, loop around
 		// and read the lower 32 bits again to get an accurate value
-		nextHi = tmr.timeRawH.Get()
+		nextHi = tmr.TIMERAWH.Get()
 		if hi == nextHi {
 			break
 		}
@@ -78,25 +59,25 @@ func (tmr *timerType) lightSleep(us uint64) {
 	// on the side-effect of waking the CPU from "wfe"
 	intr := interrupt.New(sleepAlarmIRQ, func(interrupt.Interrupt) {
 		// Clear the IRQ
-		timer.intR.Set(1 << sleepAlarm)
+		timer.INTR.Set(1 << sleepAlarm)
 	})
 
 	// Reset interrupt flag
-	tmr.intR.Set(1 << sleepAlarm)
+	tmr.INTR.Set(1 << sleepAlarm)
 
 	// Enable interrupt
-	tmr.intE.SetBits(1 << sleepAlarm)
+	tmr.INTE.SetBits(1 << sleepAlarm)
 	intr.Enable()
 
 	// Only the low 32 bits of time can be used for alarms
-	target := uint64(tmr.timeRawL.Get()) + us
-	tmr.alarm[sleepAlarm].Set(uint32(target))
+	target := uint64(tmr.TIMERAWL.Get()) + us
+	tmr.ALARM[sleepAlarm].Set(uint32(target))
 
 	// Wait for sleep (or any other) interrupt
 	arm.WFE()
 
 	// Disarm timer
-	tmr.armed.Set(1 << sleepAlarm)
+	tmr.ARMED.Set(1 << sleepAlarm)
 
 	// Disable interrupt
 	intr.Disable()
@@ -111,5 +92,5 @@ func (tmr *timerType) setDbgPause(enable bool) {
 		// Disable timer when debugger is connected to either core.
 		val = 0b11
 	}
-	tmr.dbgPause.ReplaceBits(val, bitMask, bitPos)
+	tmr.DBGPAUSE.ReplaceBits(val, bitMask, bitPos)
 }

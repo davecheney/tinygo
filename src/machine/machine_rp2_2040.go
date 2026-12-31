@@ -3,33 +3,29 @@
 package machine
 
 import (
-	"device/rp"
-	"runtime/volatile"
-	"unsafe"
+	"device/rp2"
 )
 
 const (
 	cpuFreq          = 200 * MHz
 	_NUMBANK0_GPIOS  = 30
-	_NUMBANK0_IRQS   = 4
 	_NUMIRQ          = 32
-	rp2350ExtraReg   = 0
 	RESETS_RESET_Msk = 0x01ffffff
-	initUnreset      = rp.RESETS_RESET_ADC |
-		rp.RESETS_RESET_RTC |
-		rp.RESETS_RESET_SPI0 |
-		rp.RESETS_RESET_SPI1 |
-		rp.RESETS_RESET_UART0 |
-		rp.RESETS_RESET_UART1 |
-		rp.RESETS_RESET_USBCTRL
-	initDontReset = rp.RESETS_RESET_IO_QSPI |
-		rp.RESETS_RESET_PADS_QSPI |
-		rp.RESETS_RESET_PLL_USB |
-		rp.RESETS_RESET_USBCTRL |
-		rp.RESETS_RESET_SYSCFG |
-		rp.RESETS_RESET_PLL_SYS
-	padEnableMask = rp.PADS_BANK0_GPIO0_IE_Msk |
-		rp.PADS_BANK0_GPIO0_OD_Msk
+	initUnreset      = rp2.RESETS_RESET_ADC |
+		rp2.RESETS_RESET_RTC |
+		rp2.RESETS_RESET_SPI0 |
+		rp2.RESETS_RESET_SPI1 |
+		rp2.RESETS_RESET_UART0 |
+		rp2.RESETS_RESET_UART1 |
+		rp2.RESETS_RESET_USBCTRL
+	initDontReset = rp2.RESETS_RESET_IO_QSPI |
+		rp2.RESETS_RESET_PADS_QSPI |
+		rp2.RESETS_RESET_PLL_USB |
+		rp2.RESETS_RESET_USBCTRL |
+		rp2.RESETS_RESET_SYSCFG |
+		rp2.RESETS_RESET_PLL_SYS
+	padEnableMask = rp2.PADS_BANK0_GPIO_IE_Msk |
+		rp2.PADS_BANK0_GPIO_OD_Msk
 )
 
 const (
@@ -75,25 +71,6 @@ func calcClockDiv(srcFreq, freq uint32) uint32 {
 	return uint32((uint64(srcFreq) << 8) / uint64(freq))
 }
 
-type clocksType struct {
-	clk   [numClocks]clockType
-	resus struct {
-		ctrl   volatile.Register32
-		status volatile.Register32
-	}
-	fc0      fc
-	wakeEN0  volatile.Register32
-	wakeEN1  volatile.Register32
-	sleepEN0 volatile.Register32
-	sleepEN1 volatile.Register32
-	enabled0 volatile.Register32
-	enabled1 volatile.Register32
-	intR     volatile.Register32
-	intE     volatile.Register32
-	intF     volatile.Register32
-	intS     volatile.Register32
-}
-
 // GPIO function selectors
 const (
 	fnJTAG pinFunc = 0
@@ -129,11 +106,11 @@ const (
 func (spi *SPI) validPins(config SPIConfig) error {
 	var okSDI, okSDO, okSCK bool
 	switch spi.Bus {
-	case rp.SPI0:
+	case rp2.SPI0:
 		okSDI = config.SDI == NoPin || config.SDI == 0 || config.SDI == 4 || config.SDI == 16 || config.SDI == 20
 		okSDO = config.SDO == 3 || config.SDO == 7 || config.SDO == 19 || config.SDO == 23
 		okSCK = config.SCK == 2 || config.SCK == 6 || config.SCK == 18 || config.SCK == 22
-	case rp.SPI1:
+	case rp2.SPI1:
 		okSDI = config.SDI == NoPin || config.SDI == 8 || config.SDI == 12 || config.SDI == 24 || config.SDI == 28
 		okSDO = config.SDO == 11 || config.SDO == 15 || config.SDO == 27
 		okSCK = config.SCK == 10 || config.SCK == 14 || config.SCK == 26
@@ -159,7 +136,7 @@ func (p Pin) Configure(config PinConfig) {
 	switch config.Mode {
 	case PinOutput:
 		p.setFunc(fnSIO)
-		rp.SIO.GPIO_OE_SET.Set(mask)
+		rp2.SIO.GPIO_OE_SET.Set(mask)
 	case PinInput:
 		p.setFunc(fnSIO)
 		p.pulloff()
@@ -192,7 +169,7 @@ func (p Pin) Configure(config PinConfig) {
 }
 
 var (
-	timer = (*timerType)(unsafe.Pointer(rp.TIMER))
+	timer = (*timerType)(rp2.TIMER)
 )
 
 // Enable or disable a specific interrupt on the executing core.
@@ -208,10 +185,10 @@ func irqSetMask(mask uint32, enabled bool) {
 	if enabled {
 		// Clear pending before enable
 		// (if IRQ is actually asserted, it will immediately re-pend)
-		rp.PPB.NVIC_ICPR.Set(mask)
-		rp.PPB.NVIC_ISER.Set(mask)
+		rp2.PPB.NVIC_ICPR.Set(mask)
+		rp2.PPB.NVIC_ISER.Set(mask)
 	} else {
-		rp.PPB.NVIC_ICER.Set(mask)
+		rp2.PPB.NVIC_ICER.Set(mask)
 	}
 }
 
@@ -219,7 +196,7 @@ func (clks *clocksType) initRTC() {
 	// clkRTC = pllUSB (48MHz) / 1024 = 46875Hz
 	crtc := clks.clock(clkRTC)
 	crtc.configure(0, // No GLMUX
-		rp.CLOCKS_CLK_RTC_CTRL_AUXSRC_CLKSRC_PLL_USB,
+		rp2.CLOCKS_CLK_RTC_CTRL_AUXSRC_CLKSRC_PLL_USB,
 		48*MHz,
 		46875)
 }
@@ -231,7 +208,7 @@ func (clks *clocksType) initTicks() {} // No ticks on RP2040
 // produces a 1MHz clock. So if the xosc frequency is 12MHz,
 // this will need to be 12.
 func startWatchdogTick(cycles uint32) {
-	rp.WATCHDOG.TICK.Set(cycles | rp.WATCHDOG_TICK_ENABLE)
+	rp2.WATCHDOG.TICK.Set(cycles | rp2.WATCHDOG_TICK_ENABLE)
 }
 
 func adjustCoreVoltage() bool {
@@ -240,9 +217,6 @@ func adjustCoreVoltage() bool {
 	}
 	// The rp2040 is certified to run at 200MHz with the
 	// core voltage set to 1150mV.
-	const targetVoltage = 1150
-	// 0b0101 maps to 800mV and each step is 50mV.
-	const vreg = 0b0101 + (targetVoltage-800)/50
-	rp.VREG_AND_CHIP_RESET.SetVREG_VSEL(vreg)
+	rp2.VREG_AND_CHIP_RESET.SetVREG_VSEL(rp2.VREG_AND_CHIP_RESET_VREG_VSEL_V1_15)
 	return true
 }

@@ -3,12 +3,11 @@
 package machine
 
 import (
-	"device/rp"
-	"runtime/volatile"
+	"device/rp2"
 	"unsafe"
 )
 
-const deviceName = rp.Device
+const deviceName = rp2.Device
 
 const (
 	// Number of spin locks available
@@ -55,7 +54,7 @@ func lightSleep(ticks uint64) {
 
 // CurrentCore returns the core number the call was made from.
 func CurrentCore() int {
-	return int(rp.SIO.CPUID.Get())
+	return int(rp2.SIO.CPUID.Get())
 }
 
 // NumCores returns number of cores available on the device.
@@ -78,16 +77,6 @@ func ChipVersion() uint8 {
 	return uint8(version)
 }
 
-// Single DMA channel. See rp.DMA_Type.
-type dmaChannel struct {
-	READ_ADDR   volatile.Register32
-	WRITE_ADDR  volatile.Register32
-	TRANS_COUNT volatile.Register32
-	CTRL_TRIG   volatile.Register32
-	AL1_CTRL    volatile.Register32
-	_           [11]volatile.Register32 // aliases
-}
-
 // Static assignment of DMA channels to peripherals.
 // Allocating them statically is good enough for now. If lots of peripherals use
 // DMA, these might need to be assigned at runtime.
@@ -95,9 +84,6 @@ const (
 	spi0DMAChannel = iota
 	spi1DMAChannel
 )
-
-// DMA channels usable on the RP2040.
-var dmaChannels = (*[12 + 4*rp2350ExtraReg]dmaChannel)(unsafe.Pointer(rp.DMA))
 
 func boolToBit(a bool) uint32 {
 	if a {

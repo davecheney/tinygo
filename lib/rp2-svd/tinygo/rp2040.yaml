@@ -1,0 +1,377 @@
+_svd: ../pico-sdk/rp2040.svd
+
+# Name types and constants for the kind of peripheral. SPI0 has type SPI_Type.
+_modify:
+  I2C0:
+    groupName: I2C
+  PIO0:
+    groupName: PIO
+  PLL_SYS:
+    groupName: PLL
+  SPI0:
+    groupName: SPI
+  UART0:
+    groupName: UART
+
+# Make the numbered registers that TinyGo indexes arrays.
+# Some registers name their field after themselves, such as SPINLOCK3.SPINLOCK3.
+CLOCKS:
+  "CLK_GPOUT*_SELECTED":
+    _modify:
+      "CLK_GPOUT*_SELECTED":
+        name: SELECTED
+  _cluster:
+    "CLK_GPOUT[%s]":
+      description: Clock generator
+      "CLK_GPOUT*_CTRL":
+        name: CTRL
+      "CLK_GPOUT*_DIV":
+        name: DIV
+      "CLK_GPOUT*_SELECTED":
+        name: SELECTED
+DMA:
+  "CH?_READ_ADDR,CH??_READ_ADDR":
+    _modify:
+      "CH*_READ_ADDR":
+        name: READ_ADDR
+  "CH?_WRITE_ADDR,CH??_WRITE_ADDR":
+    _modify:
+      "CH*_WRITE_ADDR":
+        name: WRITE_ADDR
+  "CH?_TRANS_COUNT,CH??_TRANS_COUNT":
+    _modify:
+      "CH*_TRANS_COUNT":
+        name: TRANS_COUNT
+  "CH?_AL1_CTRL,CH??_AL1_CTRL":
+    _modify:
+      "CH*_AL1_CTRL":
+        name: AL1_CTRL
+  "CH?_AL1_READ_ADDR,CH??_AL1_READ_ADDR":
+    _modify:
+      "CH*_AL1_READ_ADDR":
+        name: AL1_READ_ADDR
+  "CH?_AL1_WRITE_ADDR,CH??_AL1_WRITE_ADDR":
+    _modify:
+      "CH*_AL1_WRITE_ADDR":
+        name: AL1_WRITE_ADDR
+  "CH?_AL1_TRANS_COUNT_TRIG,CH??_AL1_TRANS_COUNT_TRIG":
+    _modify:
+      "CH*_AL1_TRANS_COUNT_TRIG":
+        name: AL1_TRANS_COUNT_TRIG
+  "CH?_AL2_CTRL,CH??_AL2_CTRL":
+    _modify:
+      "CH*_AL2_CTRL":
+        name: AL2_CTRL
+  "CH?_AL2_TRANS_COUNT,CH??_AL2_TRANS_COUNT":
+    _modify:
+      "CH*_AL2_TRANS_COUNT":
+        name: AL2_TRANS_COUNT
+  "CH?_AL2_READ_ADDR,CH??_AL2_READ_ADDR":
+    _modify:
+      "CH*_AL2_READ_ADDR":
+        name: AL2_READ_ADDR
+  "CH?_AL2_WRITE_ADDR_TRIG,CH??_AL2_WRITE_ADDR_TRIG":
+    _modify:
+      "CH*_AL2_WRITE_ADDR_TRIG":
+        name: AL2_WRITE_ADDR_TRIG
+  "CH?_AL3_CTRL,CH??_AL3_CTRL":
+    _modify:
+      "CH*_AL3_CTRL":
+        name: AL3_CTRL
+  "CH?_AL3_WRITE_ADDR,CH??_AL3_WRITE_ADDR":
+    _modify:
+      "CH*_AL3_WRITE_ADDR":
+        name: AL3_WRITE_ADDR
+  "CH?_AL3_TRANS_COUNT,CH??_AL3_TRANS_COUNT":
+    _modify:
+      "CH*_AL3_TRANS_COUNT":
+        name: AL3_TRANS_COUNT
+  "CH?_AL3_READ_ADDR_TRIG,CH??_AL3_READ_ADDR_TRIG":
+    _modify:
+      "CH*_AL3_READ_ADDR_TRIG":
+        name: AL3_READ_ADDR_TRIG
+  "CH?_DBG_CTDREQ,CH??_DBG_CTDREQ":
+    _modify:
+      "CH*_DBG_CTDREQ":
+        name: CTDREQ
+  "CH?_DBG_TCR,CH??_DBG_TCR":
+    _modify:
+      "CH*_DBG_TCR":
+        name: TCR
+  _array:
+    "TIMER[0-9]":
+      name: TIMER[%s]
+  _cluster:
+    "CH[%s]":
+      description: DMA channel
+      "CH?_READ_ADDR,CH??_READ_ADDR":
+        name: READ_ADDR
+        description: Read Address pointer
+      "CH?_WRITE_ADDR,CH??_WRITE_ADDR":
+        name: WRITE_ADDR
+        description: Write Address pointer
+      "CH?_TRANS_COUNT,CH??_TRANS_COUNT":
+        name: TRANS_COUNT
+        description: Transfer Count
+      "CH?_CTRL_TRIG,CH??_CTRL_TRIG":
+        name: CTRL_TRIG
+        description: Control and Status
+      "CH?_AL1_CTRL,CH??_AL1_CTRL":
+        name: AL1_CTRL
+        description: Alias for CTRL register
+      "CH?_AL1_READ_ADDR,CH??_AL1_READ_ADDR":
+        name: AL1_READ_ADDR
+        description: Alias for READ_ADDR register
+      "CH?_AL1_WRITE_ADDR,CH??_AL1_WRITE_ADDR":
+        name: AL1_WRITE_ADDR
+        description: Alias for WRITE_ADDR register
+      "CH?_AL1_TRANS_COUNT_TRIG,CH??_AL1_TRANS_COUNT_TRIG":
+        name: AL1_TRANS_COUNT_TRIG
+        description: Alias for TRANS_COUNT register. This is a trigger register (0xc). Writing a nonzero value will reload the channel counter and start the channel.
+      "CH?_AL2_CTRL,CH??_AL2_CTRL":
+        name: AL2_CTRL
+        description: Alias for CTRL register
+      "CH?_AL2_TRANS_COUNT,CH??_AL2_TRANS_COUNT":
+        name: AL2_TRANS_COUNT
+        description: Alias for TRANS_COUNT register
+      "CH?_AL2_READ_ADDR,CH??_AL2_READ_ADDR":
+        name: AL2_READ_ADDR
+        description: Alias for READ_ADDR register
+      "CH?_AL2_WRITE_ADDR_TRIG,CH??_AL2_WRITE_ADDR_TRIG":
+        name: AL2_WRITE_ADDR_TRIG
+        description: Alias for WRITE_ADDR register. This is a trigger register (0xc). Writing a nonzero value will reload the channel counter and start the channel.
+      "CH?_AL3_CTRL,CH??_AL3_CTRL":
+        name: AL3_CTRL
+        description: Alias for CTRL register
+      "CH?_AL3_WRITE_ADDR,CH??_AL3_WRITE_ADDR":
+        name: AL3_WRITE_ADDR
+        description: Alias for WRITE_ADDR register
+      "CH?_AL3_TRANS_COUNT,CH??_AL3_TRANS_COUNT":
+        name: AL3_TRANS_COUNT
+        description: Alias for TRANS_COUNT register
+      "CH?_AL3_READ_ADDR_TRIG,CH??_AL3_READ_ADDR_TRIG":
+        name: AL3_READ_ADDR_TRIG
+        description: Alias for READ_ADDR register. This is a trigger register (0xc). Writing a nonzero value will reload the channel counter and start the channel.
+    "DBG_CH[%s]":
+      description: DMA channel debug registers
+      "CH?_DBG_CTDREQ,CH??_DBG_CTDREQ":
+        name: CTDREQ
+      "CH?_DBG_TCR,CH??_DBG_TCR":
+        name: TCR
+IO_BANK0:
+  # The function names differ per pin, but each number is one kind of function.
+  "GPIO*_CTRL":
+    FUNCSEL:
+      _replace_enum:
+        "JTAG": [0, "JTAG"]
+        "SPI": [1, "SPI"]
+        "UART": [2, "UART"]
+        "I2C": [3, "I2C"]
+        "PWM": [4, "PWM"]
+        "SIO": [5, "SIO"]
+        "PIO0": [6, "PIO0"]
+        "PIO1": [7, "PIO1"]
+        "GPCK": [8, "GPCK"]
+        "USB": [9, "USB"]
+        "NULL": [31, "NULL"]
+  # There are no pins 30 and 31. Pad the last element so that it can join the array.
+  "INTR3,PROC?_INT[EFS]3,DORMANT_WAKE_INT[EFS]3":
+    _add:
+      GPIO30_LEVEL_LOW:
+        bitRange: '[24:24]'
+      GPIO30_LEVEL_HIGH:
+        bitRange: '[25:25]'
+      GPIO30_EDGE_LOW:
+        bitRange: '[26:26]'
+      GPIO30_EDGE_HIGH:
+        bitRange: '[27:27]'
+      GPIO31_LEVEL_LOW:
+        bitRange: '[28:28]'
+      GPIO31_LEVEL_HIGH:
+        bitRange: '[29:29]'
+      GPIO31_EDGE_LOW:
+        bitRange: '[30:30]'
+      GPIO31_EDGE_HIGH:
+        bitRange: '[31:31]'
+  # Element i covers pins 8*i to 8*i+7. The fields are named for pins 0 to 7.
+  _array:
+    "INTR[0-9]":
+      name: INTR[%s]
+    "PROC0_INTE[0-9]":
+      name: PROC0_INTE%s
+    "PROC0_INTF[0-9]":
+      name: PROC0_INTF%s
+    "PROC0_INTS[0-9]":
+      name: PROC0_INTS%s
+    "PROC1_INTE[0-9]":
+      name: PROC1_INTE%s
+    "PROC1_INTF[0-9]":
+      name: PROC1_INTF%s
+    "PROC1_INTS[0-9]":
+      name: PROC1_INTS%s
+    "DORMANT_WAKE_INTE[0-9]":
+      name: DORMANT_WAKE_INTE[%s]
+    "DORMANT_WAKE_INTF[0-9]":
+      name: DORMANT_WAKE_INTF[%s]
+    "DORMANT_WAKE_INTS[0-9]":
+      name: DORMANT_WAKE_INTS[%s]
+  _cluster:
+    "GPIO[%s]":
+      description: GPIO status and control
+      "GPIO*_STATUS":
+        name: STATUS
+      "GPIO*_CTRL":
+        name: CTRL
+    "PROC[%s]":
+      description: Interrupt control for one core
+      "PROC*_INTE%s":
+        name: INTE[%s]
+      "PROC*_INTF%s":
+        name: INTF[%s]
+      "PROC*_INTS%s":
+        name: INTS[%s]
+PADS_BANK0:
+  _array:
+    "GPIO[0-9]*":
+      name: GPIO[%s]
+# The other PIO blocks are derived from PIO0.
+PIO0:
+  "TXF[0-9]":
+    _modify:
+      "TXF*":
+        name: TXF
+  "RXF[0-9]":
+    _modify:
+      "RXF*":
+        name: RXF
+  "INSTR_MEM[0-9]*":
+    _modify:
+      "INSTR_MEM*":
+        name: INSTR_MEM
+  "SM*_ADDR":
+    _modify:
+      "SM*_ADDR":
+        name: ADDR
+  "SM*_INSTR":
+    _modify:
+      "SM*_INSTR":
+        name: INSTR
+  _array:
+    "TXF[0-9]":
+      name: TXF[%s]
+      description: Direct write access to the TX FIFO for this state machine.
+    "RXF[0-9]":
+      name: RXF[%s]
+      description: Direct read access to the RX FIFO for this state machine.
+    "INSTR_MEM[0-9]*":
+      name: INSTR_MEM[%s]
+      description: Write-only access to instruction memory
+  _cluster:
+    "SM[%s]":
+      description: State machine
+      "SM*_CLKDIV":
+        name: CLKDIV
+      "SM*_EXECCTRL":
+        name: EXECCTRL
+      "SM*_SHIFTCTRL":
+        name: SHIFTCTRL
+      "SM*_ADDR":
+        name: ADDR
+      "SM*_INSTR":
+        name: INSTR
+      "SM*_PINCTRL":
+        name: PINCTRL
+    "IRQ_CTRL[%s]":
+      description: Interrupt control for one IRQ line
+      "IRQ*_INTE":
+        name: INTE
+      "IRQ*_INTF":
+        name: INTF
+      "IRQ*_INTS":
+        name: INTS
+PWM:
+  # The RP2040 has one IRQ line. Name it like the first of two on the RP2350.
+  _modify:
+    INTE:
+      name: IRQ0_INTE
+    INTF:
+      name: IRQ0_INTF
+    INTS:
+      name: IRQ0_INTS
+  "CH*_CTR":
+    _modify:
+      "CH*_CTR":
+        name: CTR
+  "CH*_TOP":
+    _modify:
+      "CH*_TOP":
+        name: TOP
+  _cluster:
+    "CH[%s]":
+      description: PWM slice
+      "CH*_CSR":
+        name: CSR
+      "CH*_DIV":
+        name: DIV
+      "CH*_CTR":
+        name: CTR
+      "CH*_CC":
+        name: CC
+      "CH*_TOP":
+        name: TOP
+    "IRQ_CTRL[%s]":
+      description: Interrupt control for one IRQ line
+      dimIncrement: 0xc
+      "IRQ*_INTE":
+        name: INTE
+      "IRQ*_INTF":
+        name: INTF
+      "IRQ*_INTS":
+        name: INTS
+SIO:
+  "SPINLOCK[0-9]*":
+    _modify:
+      "SPINLOCK*":
+        name: SPINLOCK
+  _array:
+    "SPINLOCK[0-9]*":
+      name: SPINLOCK[%s]
+SPI0:
+  SSPCR0:
+    FRF:
+      _replace_enum:
+        MOTOROLA: [0, "Motorola SPI frame format"]
+        TEXAS_INSTRUMENTS: [1, "Texas Instruments synchronous serial frame format"]
+        NATIONAL_MICROWIRE: [2, "National Semiconductor Microwire frame format"]
+TIMER:
+  "ALARM[0-9]*":
+    _modify:
+      "ALARM*":
+        name: ALARM
+  _array:
+    "ALARM[0-9]*":
+      name: ALARM[%s]
+      description: Arm the alarm, and configure the time it will fire. The alarm disarms itself once it fires, and can be disarmed early using the ARMED status register.
+VREG_AND_CHIP_RESET:
+  VREG:
+    VSEL:
+      _replace_enum:
+        V0_80: [5, "0.80V"]
+        V0_85: [6, "0.85V"]
+        V0_90: [7, "0.90V"]
+        V0_95: [8, "0.95V"]
+        V1_00: [9, "1.00V"]
+        V1_05: [10, "1.05V"]
+        V1_10: [11, "1.10V"]
+        V1_15: [12, "1.15V"]
+        V1_20: [13, "1.20V"]
+        V1_25: [14, "1.25V"]
+        V1_30: [15, "1.30V"]
+WATCHDOG:
+  "SCRATCH[0-9]":
+    _modify:
+      "SCRATCH*":
+        name: SCRATCH
+  _array:
+    "SCRATCH[0-9]":
+      name: SCRATCH[%s]

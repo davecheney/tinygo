@@ -3,10 +3,9 @@
 package machine
 
 import (
-	"device/rp"
+	"device/rp2"
 	"errors"
 	"math"
-	"runtime/volatile"
 	"unsafe"
 )
 
@@ -29,28 +28,16 @@ const (
 //
 // top: Wrap. Highest number counter will reach before wrapping over. usually 0xffff.
 //
-// csr: Clock mode. PWM_CH0_CSR_DIVMODE_xxx registers have 4 possible modes, of which Free-running is used.
-// csr contains output polarity bit at PWM_CH0_CSR_x_INV where x is the channel.
-// csr contains phase correction bit at PWM_CH0_CSR_PH_CORRECT_Msk.
-// csr contains PWM enable bit at PWM_CH0_CSR_EN. If not enabled PWM will not be active.
+// csr: Clock mode. PWM_CH_CSR_DIVMODE_xxx registers have 4 possible modes, of which Free-running is used.
+// csr contains output polarity bit at PWM_CH_CSR_x_INV where x is the channel.
+// csr contains phase correction bit at PWM_CH_CSR_PH_CORRECT_Msk.
+// csr contains PWM enable bit at PWM_CH_CSR_EN. If not enabled PWM will not be active.
 //
 // ctr: PWM counter value.
-type pwmGroup struct {
-	CSR volatile.Register32
-	DIV volatile.Register32
-	CTR volatile.Register32
-	CC  volatile.Register32
-	TOP volatile.Register32
-}
+type pwmGroup rp2.PWM_CH_Type
 
-// Equivalent of
-//
-//	var pwmSlice []pwmGroup = (*[8]pwmGroup)(unsafe.Pointer(rp.PWM))[:]
-//	return &pwmSlice[index]
-//
-// 0x14 is the size of a pwmGroup.
 func getPWMGroup(index uintptr) *pwmGroup {
-	return (*pwmGroup)(unsafe.Add(unsafe.Pointer(rp.PWM), 0x14*index))
+	return (*pwmGroup)(&rp2.PWM.CH[index])
 }
 
 // Hardware Pulse Width Modulation (PWM) API
@@ -107,7 +94,7 @@ func PWMPeripheral(pin Pin) (sliceNum uint8, err error) {
 
 // returns the number of the pwm peripheral (0-7)
 func (pwm *pwmGroup) peripheral() uint8 {
-	return uint8((uintptr(unsafe.Pointer(pwm)) - uintptr(unsafe.Pointer(rp.PWM))) / 0x14)
+	return uint8((uintptr(unsafe.Pointer(pwm)) - uintptr(unsafe.Pointer(rp2.PWM))) / 0x14)
 }
 
 // SetPeriod updates the period of this PWM peripheral in nanoseconds.
@@ -141,7 +128,7 @@ func (p *pwmGroup) Top() uint32 {
 // Counter returns the current counter value of the timer in this PWM
 // peripheral. It may be useful for debugging.
 func (p *pwmGroup) Counter() uint32 {
-	return (p.CTR.Get() & rp.PWM_CH0_CTR_CH0_CTR_Msk) >> rp.PWM_CH0_CTR_CH0_CTR_Pos
+	return (p.CTR.Get() & rp2.PWM_CH_CTR_CTR_Msk) >> rp2.PWM_CH_CTR_CTR_Pos
 }
 
 // Period returns the used PWM period in nanoseconds.
@@ -204,7 +191,7 @@ func (p *pwmGroup) Enable(enable bool) {
 
 // IsEnabled returns true if peripheral is enabled.
 func (p *pwmGroup) IsEnabled() (enabled bool) {
-	return (p.CSR.Get()&rp.PWM_CH0_CSR_EN_Msk)>>rp.PWM_CH0_CSR_EN_Pos != 0
+	return (p.CSR.Get()&rp2.PWM_CH_CSR_EN_Msk)>>rp2.PWM_CH_CSR_EN_Pos != 0
 }
 
 // Initialise a PWM with settings from a configuration object.
@@ -214,7 +201,7 @@ func (pwm *pwmGroup) init(config PWMConfig, start bool) error {
 	pwm.setPhaseCorrect(false)
 
 	// Clock mode set by default to Free running
-	pwm.setDivMode(rp.PWM_CH0_CSR_DIVMODE_DIV)
+	pwm.setDivMode(rp2.PWM_CH_CSR_DIVMODE_DIV)
 
 	// Set Output polarity (false/false)
 	pwm.setInverting(0, false)
@@ -229,23 +216,23 @@ func (pwm *pwmGroup) init(config PWMConfig, start bool) error {
 	}
 	// period already set beforea
 	// Reset counter and compare (pwm level set to zero)
-	pwm.CTR.ReplaceBits(0, rp.PWM_CH0_CTR_CH0_CTR_Msk, 0) // PWM_CH0_CTR_RESET
-	pwm.CC.Set(0)                                         // PWM_CH0_CC_RESET
+	pwm.CTR.ReplaceBits(0, rp2.PWM_CH_CTR_CTR_Msk, 0) // PWM_CH_CTR_RESET
+	pwm.CC.Set(0)                                     // PWM_CH_CC_RESET
 
 	pwm.enable(start)
 	return nil
 }
 
 func (pwm *pwmGroup) setPhaseCorrect(correct bool) {
-	pwm.CSR.ReplaceBits(boolToBit(correct)<<rp.PWM_CH0_CSR_PH_CORRECT_Pos, rp.PWM_CH0_CSR_PH_CORRECT_Msk, 0)
+	pwm.CSR.ReplaceBits(boolToBit(correct)<<rp2.PWM_CH_CSR_PH_CORRECT_Pos, rp2.PWM_CH_CSR_PH_CORRECT_Msk, 0)
 }
 
 // Takes any of the following:
 //
-//	rp.PWM_CH0_CSR_DIVMODE_DIV, rp.PWM_CH0_CSR_DIVMODE_FALL,
-//	rp.PWM_CH0_CSR_DIVMODE_LEVEL, rp.PWM_CH0_CSR_DIVMODE_RISE
+//	rp2.PWM_CH_CSR_DIVMODE_DIV, rp2.PWM_CH_CSR_DIVMODE_FALL,
+//	rp2.PWM_CH_CSR_DIVMODE_LEVEL, rp2.PWM_CH_CSR_DIVMODE_RISE
 func (pwm *pwmGroup) setDivMode(mode uint32) {
-	pwm.CSR.ReplaceBits(mode<<rp.PWM_CH0_CSR_DIVMODE_Pos, rp.PWM_CH0_CSR_DIVMODE_Msk, 0)
+	pwm.CSR.ReplaceBits(mode<<rp2.PWM_CH_CSR_DIVMODE_Pos, rp2.PWM_CH_CSR_DIVMODE_Msk, 0)
 }
 
 // setPeriod sets the pwm peripheral period (frequency). Calculates DIV_INT,DIV_FRAC and sets it from following equation:
@@ -315,8 +302,8 @@ func (pwm *pwmGroup) setPeriod(period uint64) error {
 //
 //	cycles = (TOP+1) * (CSRPHCorrect + 1) * (DIV_INT + DIV_FRAC/16)
 func (pwm *pwmGroup) setClockDiv(Int, frac uint8) {
-	pwm.DIV.ReplaceBits((uint32(frac)<<rp.PWM_CH0_DIV_FRAC_Pos)|
-		max(uint32(Int), 1)<<rp.PWM_CH0_DIV_INT_Pos, rp.PWM_CH0_DIV_FRAC_Msk|rp.PWM_CH0_DIV_INT_Msk, 0)
+	pwm.DIV.ReplaceBits((uint32(frac)<<rp2.PWM_CH_DIV_FRAC_Pos)|
+		max(uint32(Int), 1)<<rp2.PWM_CH_DIV_INT_Pos, rp2.PWM_CH_DIV_FRAC_Msk|rp2.PWM_CH_DIV_INT_Msk, 0)
 }
 
 // Set the highest value the counter will reach before returning to 0. Also
@@ -328,12 +315,12 @@ func (pwm *pwmGroup) setClockDiv(Int, frac uint8) {
 // mode, the next time the slice reaches 0). If the PWM is not running, the
 // write is latched in immediately.
 func (pwm *pwmGroup) setWrap(wrap uint16) {
-	pwm.TOP.ReplaceBits(uint32(wrap)<<rp.PWM_CH0_TOP_CH0_TOP_Pos, rp.PWM_CH0_TOP_CH0_TOP_Msk, 0)
+	pwm.TOP.ReplaceBits(uint32(wrap)<<rp2.PWM_CH_TOP_TOP_Pos, rp2.PWM_CH_TOP_TOP_Msk, 0)
 }
 
-// enables/disables the PWM peripheral with rp.PWM_CH0_CSR_EN bit.
+// enables/disables the PWM peripheral with rp2.PWM_CH_CSR_EN bit.
 func (pwm *pwmGroup) enable(enable bool) {
-	pwm.CSR.ReplaceBits(boolToBit(enable)<<rp.PWM_CH0_CSR_EN_Pos, rp.PWM_CH0_CSR_EN_Msk, 0)
+	pwm.CSR.ReplaceBits(boolToBit(enable)<<rp2.PWM_CH_CSR_EN_Pos, rp2.PWM_CH_CSR_EN_Msk, 0)
 }
 
 func (pwm *pwmGroup) setInverting(channel uint8, invert bool) {
@@ -341,11 +328,11 @@ func (pwm *pwmGroup) setInverting(channel uint8, invert bool) {
 	var msk uint32
 	switch channel {
 	case 0:
-		pos = rp.PWM_CH0_CSR_A_INV_Pos
-		msk = rp.PWM_CH0_CSR_A_INV_Msk
+		pos = rp2.PWM_CH_CSR_A_INV_Pos
+		msk = rp2.PWM_CH_CSR_A_INV_Msk
 	case 1:
-		pos = rp.PWM_CH0_CSR_B_INV_Pos
-		msk = rp.PWM_CH0_CSR_B_INV_Msk
+		pos = rp2.PWM_CH_CSR_B_INV_Pos
+		msk = rp2.PWM_CH_CSR_B_INV_Msk
 	}
 	pwm.CSR.ReplaceBits(boolToBit(invert)<<pos, msk, 0)
 }
@@ -363,11 +350,11 @@ func (pwm *pwmGroup) setChanLevel(channel uint8, level uint16) {
 	var mask uint32
 	switch channel {
 	case 0:
-		pos = rp.PWM_CH0_CC_A_Pos
-		mask = rp.PWM_CH0_CC_A_Msk
+		pos = rp2.PWM_CH_CC_A_Pos
+		mask = rp2.PWM_CH_CC_A_Msk
 	case 1:
-		pos = rp.PWM_CH0_CC_B_Pos
-		mask = rp.PWM_CH0_CC_B_Msk
+		pos = rp2.PWM_CH_CC_B_Pos
+		mask = rp2.PWM_CH_CC_B_Msk
 	}
 	pwm.CC.ReplaceBits(uint32(level)<<pos, mask, 0)
 }
@@ -377,11 +364,11 @@ func (pwm *pwmGroup) getChanLevel(channel uint8) (level uint16) {
 	var mask uint32
 	switch channel {
 	case 0:
-		pos = rp.PWM_CH0_CC_A_Pos
-		mask = rp.PWM_CH0_CC_A_Msk
+		pos = rp2.PWM_CH_CC_A_Pos
+		mask = rp2.PWM_CH_CC_A_Msk
 	case 1:
-		pos = rp.PWM_CH0_CC_B_Pos
-		mask = rp.PWM_CH0_CC_B_Msk
+		pos = rp2.PWM_CH_CC_B_Pos
+		mask = rp2.PWM_CH_CC_B_Msk
 	}
 
 	level = uint16((pwm.CC.Get() & mask) >> pos)
@@ -389,16 +376,16 @@ func (pwm *pwmGroup) getChanLevel(channel uint8) (level uint16) {
 }
 
 func (pwm *pwmGroup) getWrap() (top uint32) {
-	return (pwm.TOP.Get() & rp.PWM_CH0_TOP_CH0_TOP_Msk) >> rp.PWM_CH0_TOP_CH0_TOP_Pos
+	return (pwm.TOP.Get() & rp2.PWM_CH_TOP_TOP_Msk) >> rp2.PWM_CH_TOP_TOP_Pos
 }
 
 func (pwm *pwmGroup) getPhaseCorrect() (phCorrect uint32) {
-	return (pwm.CSR.Get() & rp.PWM_CH0_CSR_PH_CORRECT_Msk) >> rp.PWM_CH0_CSR_PH_CORRECT_Pos
+	return (pwm.CSR.Get() & rp2.PWM_CH_CSR_PH_CORRECT_Msk) >> rp2.PWM_CH_CSR_PH_CORRECT_Pos
 }
 
 func (pwm *pwmGroup) getClockDiv() (Int, frac uint8) {
 	div := pwm.DIV.Get()
-	return uint8((div & rp.PWM_CH0_DIV_INT_Msk) >> rp.PWM_CH0_DIV_INT_Pos), uint8((div & rp.PWM_CH0_DIV_FRAC_Msk) >> rp.PWM_CH0_DIV_FRAC_Pos)
+	return uint8((div & rp2.PWM_CH_DIV_INT_Msk) >> rp2.PWM_CH_DIV_INT_Pos), uint8((div & rp2.PWM_CH_DIV_FRAC_Msk) >> rp2.PWM_CH_DIV_FRAC_Pos)
 }
 
 // pwmGPIOToSlice Determine the PWM channel that is attached to the specified GPIO.
