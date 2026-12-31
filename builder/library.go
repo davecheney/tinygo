@@ -189,6 +189,9 @@ func makeLibraryCacheInputs(config *compileopts.Config, libraries configuredLibr
 			return nil, nil, err
 		}
 	}
+	if err := saveLibraryFileHashes(); err != nil {
+		return nil, nil, err
+	}
 	return inputs, keys, nil
 }
 
@@ -281,7 +284,12 @@ func (l *Library) cacheInput(config *compileopts.Config) (*libraryCacheInput, er
 	}
 	rawSourceCFlags := make([][]string, len(sources))
 	for i, source := range sources {
-		hash, err := hashFile(filepath.Join(sourceDir, source))
+		path := filepath.Join(sourceDir, source)
+		info, err := os.Stat(path)
+		if err != nil {
+			return nil, err
+		}
+		hash, err := hashLibraryFile(path, info)
 		if err != nil {
 			return nil, err
 		}
@@ -532,7 +540,7 @@ func hashLibraryInputFiles(root string, subdirs ...string) (map[string]string, e
 		return nil, err
 	}
 	if info.Mode().IsRegular() {
-		hash, err := hashFile(resolvedRoot)
+		hash, err := hashLibraryFile(resolvedRoot, info)
 		if err != nil {
 			return nil, err
 		}
@@ -623,7 +631,7 @@ func hashLibraryInputDir(dir, prefix string, hashes map[string]string, ancestors
 		if !info.Mode().IsRegular() {
 			continue
 		}
-		hash, err := hashFile(path)
+		hash, err := hashLibraryFile(path, info)
 		if err != nil {
 			return err
 		}
