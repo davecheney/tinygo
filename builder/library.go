@@ -43,6 +43,9 @@ type Library struct {
 	// The input directory that contains headers and other non-source inputs.
 	inputDir func() string
 
+	// The directories in inputDir to hash, or nil to hash all of inputDir.
+	inputSubdirs []string
+
 	// The source files, relative to sourceDir.
 	librarySources func(target string, libcNeedsMalloc bool) ([]string, error)
 
@@ -318,12 +321,18 @@ func (l *Library) cacheInput(config *compileopts.Config) (*libraryCacheInput, er
 	input.GeneratedHeaders = generatedHeaders
 
 	coveredRoots := []string{sourceDir, inputDir}
+	if l.inputSubdirs != nil {
+		coveredRoots = nil
+		for _, subdir := range l.inputSubdirs {
+			coveredRoots = append(coveredRoots, filepath.Join(inputDir, subdir))
+		}
+	}
 	for name, key := range config.LibraryKeys {
 		if key != "" {
 			coveredRoots = append(coveredRoots, config.LibraryPath(name))
 		}
 	}
-	inputFiles, err := hashLibraryInputFiles(inputDir)
+	inputFiles, err := hashLibraryInputFiles(inputDir, l.inputSubdirs...)
 	if err != nil {
 		return nil, err
 	}
@@ -511,7 +520,7 @@ func (l *Library) hashGeneratedHeaders(target string) (map[string]string, error)
 	return hashLibraryInputFiles(dir)
 }
 
-func hashLibraryInputFiles(root string) (map[string]string, error) {
+func hashLibraryInputFiles(root string, subdirs ...string) (map[string]string, error) {
 	resolvedRoot, err := filepath.EvalSymlinks(root)
 	if err != nil {
 		return nil, err
@@ -532,8 +541,15 @@ func hashLibraryInputFiles(root string) (map[string]string, error) {
 	if !info.IsDir() {
 		return hashes, nil
 	}
-	err = hashLibraryInputDir(resolvedRoot, "", hashes, make(map[string]bool))
-	return hashes, err
+	if len(subdirs) == 0 {
+		subdirs = []string{""}
+	}
+	for _, subdir := range subdirs {
+		if err := hashLibraryInputDir(filepath.Join(resolvedRoot, subdir), subdir, hashes, make(map[string]bool)); err != nil {
+			return nil, err
+		}
+	}
+	return hashes, nil
 }
 
 func hashLibraryInputDir(dir, prefix string, hashes map[string]string, ancestors map[string]bool) error {

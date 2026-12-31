@@ -642,3 +642,53 @@ func TestClangCompilerStampInvalidation(t *testing.T) {
 		t.Fatal("retargeted symlink stamp still reported as current")
 	}
 }
+
+func TestLibraryInputSubdirs(t *testing.T) {
+	sourceDir := t.TempDir()
+	write := func(name, contents string) {
+		t.Helper()
+		path := filepath.Join(sourceDir, name)
+		if err := os.MkdirAll(filepath.Dir(path), 0o777); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(contents), 0o666); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, name := range []string{"libc/probe.c", "libc/value.h", "extra/value.h", "test/value.h"} {
+		write(name, "")
+	}
+	library := Library{
+		name:           "probe",
+		sourceDir:      func() string { return sourceDir },
+		inputSubdirs:   []string{"libc"},
+		librarySources: func(string, bool) ([]string, error) { return []string{"libc/probe.c"}, nil },
+		cflags:         func(string, string) []string { return []string{"-I" + filepath.Join(sourceDir, "extra")} },
+	}
+	config := &compileopts.Config{
+		Options: &compileopts.Options{Opt: "z"},
+		Target:  &compileopts.TargetSpec{Triple: "x86_64-unknown-linux-gnu"},
+	}
+	key := func() string {
+		t.Helper()
+		input, err := library.cacheInput(config)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return input.key()
+	}
+	for _, tc := range []struct {
+		name    string
+		changed bool
+	}{
+		{"libc/value.h", true},
+		{"extra/value.h", true}, // on the include path
+		{"test/value.h", false},
+	} {
+		before := key()
+		write(tc.name, "#define VALUE 1\n")
+		if changed := key() != before; changed != tc.changed {
+			t.Errorf("edit of %s: key changed is %v, want %v", tc.name, changed, tc.changed)
+		}
+	}
+}
