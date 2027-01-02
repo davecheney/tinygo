@@ -980,3 +980,32 @@ jobs:
           tinygo build -o "$RUNNER_TEMP/alias" testdata/alias.go
           "$RUNNER_TEMP/alias" | diff - testdata/alias.txt
           tinygo build -target=wasm-unknown -o "$RUNNER_TEMP/alias.wasm" testdata/alias.go
+
+  # The required check for dev. It passes only if no other job fails.
+  required:
+    # A skipped check permits a merge, so this job must also run after a failure.
+    if: always()
+    needs:
+      - build-linux
+      - test-linux-build
+      - smoketest-linux
+      - assert-test-linux
+      - assert-build-linux
+      - assert-stdlib-test-linux
+      - assert-smoketest-linux
+      - build-linux-cross
+      - test-compat
+      - build-windows
+      - test-windows
+      - smoke-test-windows
+      - stdlib-test-windows
+      - stdlib-wasi-test-windows
+      - build-macos
+      - test-macos
+      - stdlib-test-macos
+      - smoke-test-macos
+      - test-macos-homebrew
+    runs-on: ubuntu-latest
+    steps:
+      # Pull requests and forks skip some jobs, so a skipped job is not a failure.
+      - run: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
